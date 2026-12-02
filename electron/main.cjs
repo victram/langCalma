@@ -8,13 +8,52 @@ const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // En la prueba de humo no se tocan los datos reales del usuario.
 if (process.env.CALMA_SMOKE) app.setPath('userData', path.join(app.getPath('temp'), 'calma-smoke'));
 const dataFile = () => path.join(app.getPath('userData'), 'calma-data.json');
+const backupFile = () => dataFile().replace(/\.json$/, '.bak.json');
 
-function readState() {
+/** Lee un JSON de progreso. Devuelve null si no existe y lanza si está dañado. */
+function readJson(file) {
+  if (!fs.existsSync(file)) return null;
+  const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('formato no válido');
+  return s;
+}
+
+/**
+ * Carga el progreso. Si el archivo está dañado, NO se pierde: se aparta con otro
+ * nombre, se recupera la copia de seguridad (el guardado anterior) y se avisa.
+ */
+function loadState() {
+  let damaged = null;
   try {
-    return JSON.parse(fs.readFileSync(dataFile(), 'utf8'));
+    const s = readJson(dataFile());
+    if (s) return { state: s, notice: null };
   } catch {
-    return null;
+    damaged = dataFile().replace(/\.json$/, `.danado-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+    try {
+      fs.renameSync(dataFile(), damaged);
+    } catch {
+      damaged = dataFile();
+    }
   }
+  let backup = null;
+  try {
+    backup = readJson(backupFile());
+  } catch {
+    /* la copia también está dañada: se empieza de cero, pero el archivo dañado se conserva */
+  }
+  if (backup) {
+    writeState(backup);
+    const notice = damaged
+      ? `Tu archivo de progreso estaba dañado. Se ha recuperado la copia del guardado anterior (puede faltar lo último que hiciste). El archivo dañado se ha guardado en ${damaged}.`
+      : 'No se encontró tu archivo de progreso y se ha recuperado la copia de seguridad.';
+    return { state: backup, notice };
+  }
+  if (damaged)
+    return {
+      state: null,
+      notice: `Tu archivo de progreso estaba dañado y no había copia de seguridad válida, así que empiezas de cero. El archivo dañado no se ha borrado: está en ${damaged}.`,
+    };
+  return { state: null, notice: null };
 }
 
 function writeState(state) {
@@ -23,6 +62,12 @@ function writeState(state) {
   // Escritura atómica: si la app se cierra a mitad, no se corrompe el progreso.
   const tmp = file + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
+  // El guardado anterior pasa a ser la copia de seguridad (solo si es válido).
+  try {
+    if (readJson(file)) fs.copyFileSync(file, backupFile());
+  } catch {
+    /* el actual está dañado: se conserva la copia que ya hubiera */
+  }
   fs.renameSync(tmp, file);
   return true;
 }
@@ -80,8 +125,17 @@ app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
 
-  ipcMain.handle('state:load', () => readState());
+  ipcMain.handle('state:load', () => loadState());
   ipcMain.handle('state:save', (_e, state) => writeState(state));
+  // Guardado síncrono al cerrar la ventana: la página espera a que esté escrito en disco.
+  ipcMain.on('state:saveSync', (e, state) => {
+    try {
+      e.returnValue = writeState(state);
+    } catch (err) {
+      console.error('[calma] no se pudo guardar al cerrar:', err);
+      e.returnValue = false;
+    }
+  });
   ipcMain.handle('state:path', () => dataFile());
   ipcMain.handle('file:saveText', async (_e, { suggestedName, content }) => {
     const res = await dialog.showSaveDialog({

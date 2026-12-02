@@ -5,8 +5,9 @@ import { configureSpeech } from './speech';
 declare global {
   interface Window {
     calma?: {
-      loadState: () => Promise<AppState | null>;
+      loadState: () => Promise<{ state: AppState | null; notice: string | null }>;
       saveState: (s: AppState) => Promise<boolean>;
+      saveStateSync: (s: AppState) => boolean;
       dataPath: () => Promise<string>;
       saveText: (name: string, content: string) => Promise<string | null>;
     };
@@ -53,13 +54,25 @@ export function freshGame(): AppState['game'] {
   };
 }
 
-async function load(): Promise<AppState> {
+async function load(): Promise<{ state: AppState; notice: string | null }> {
   let s: AppState | null = null;
-  if (window.calma) s = await window.calma.loadState();
+  let notice: string | null = null;
+  if (window.calma) ({ state: s, notice } = await window.calma.loadState());
   else {
     const raw = localStorage.getItem(LS_KEY);
-    s = raw ? JSON.parse(raw) : null;
+    try {
+      s = raw ? JSON.parse(raw) : null;
+    } catch {
+      // Se aparta el contenido dañado en vez de sobrescribirlo.
+      localStorage.setItem(`${LS_KEY}-danado-${Date.now()}`, raw ?? '');
+      notice = 'Tu progreso guardado estaba dañado, así que empiezas de cero. El contenido dañado se ha conservado aparte.';
+    }
   }
+  return { state: withDefaults(s), notice };
+}
+
+/** Completa con valores por defecto los campos que falten (partidas guardadas con versiones anteriores). */
+export function withDefaults(s: AppState | null): AppState {
   const f = freshState();
   return {
     ...f,
@@ -70,8 +83,14 @@ async function load(): Promise<AppState> {
 }
 
 function persist(s: AppState) {
-  if (window.calma) return window.calma.saveState(s);
+  if (window.calma) return window.calma.saveState(s).catch((e) => console.error('[calma] no se pudo guardar:', e));
   localStorage.setItem(LS_KEY, JSON.stringify(s));
+}
+
+/** Al cerrar: guardado síncrono, para que no se pierda el último cambio. */
+function persistNow(s: AppState) {
+  if (window.calma) window.calma.saveStateSync(s);
+  else localStorage.setItem(LS_KEY, JSON.stringify(s));
 }
 
 /** Fecha local AAAA-MM-DD (no UTC: la sesión de las 23:30 cuenta para hoy). */
@@ -91,13 +110,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef<AppState | null>(null);
+  const dirty = useRef(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    load().then((s) => {
+    load().then(({ state: s, notice: n }) => {
       latest.current = s;
       setState(s);
+      setNotice(n);
     });
-    const flush = () => latest.current && persist(latest.current);
+    const flush = () => {
+      if (!dirty.current || !latest.current) return;
+      window.clearTimeout(timer.current);
+      dirty.current = false;
+      persistNow(latest.current);
+    };
     window.addEventListener('beforeunload', flush);
     return () => window.removeEventListener('beforeunload', flush);
   }, []);
@@ -112,14 +139,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const draft: AppState = structuredClone(prev);
       fn(draft);
       latest.current = draft;
+      dirty.current = true;
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => persist(draft), 300);
+      timer.current = window.setTimeout(() => {
+        dirty.current = false;
+        persist(draft);
+      }, 300);
       return draft;
     });
   }, []);
 
   if (!state) return <div className="boot">Cargando…</div>;
-  return <StoreCtx.Provider value={{ state, update }}>{children}</StoreCtx.Provider>;
+  return (
+    <StoreCtx.Provider value={{ state, update }}>
+      {notice && (
+        <div className="data-notice" role="alert">
+          <span>{notice}</span>
+          <button className="btn small" onClick={() => setNotice(null)}>
+            Entendido
+          </button>
+        </div>
+      )}
+      {children}
+    </StoreCtx.Provider>
+  );
 }
 
 export function useStore() {

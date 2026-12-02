@@ -451,3 +451,7 @@ h3 { font-size: 17px; font-weight: 650; }
 .new-medal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .new-medal { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 10px; padding: 10px 12px; animation: pop 0.3s ease-out; }
 .new-medal .medal-icon { filter: none; opacity: 1; }
+
+/* Aviso de datos recuperados */
+.data-notice { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; max-width: 720px; display: flex; gap: 14px; align-items: center; background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(20, 24, 60, 0.12); font-size: 14px; overflow-wrap: anywhere; }
+.data-notice .btn { flex-shrink: 0; }

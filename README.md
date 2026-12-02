@@ -56,7 +56,7 @@ El curso está completo: 16 semanas y 80 sesiones. El corrector de escritura inc
 | --- | --- | --- |
 | Escritorio | **Electron** | Una app instalable en Windows con un `.exe`, sin depender del navegador. |
 | Interfaz | **React 18 + TypeScript + Vite** | Rápida de desarrollar y con tipos para el contenido de los ejercicios. |
-| Datos | **JSON local** en `%APPDATA%/Calma/calma-data.json` | Sin base de datos ni servicios: escritura atómica, fácil de copiar o borrar. |
+| Datos | **JSON local** en `%APPDATA%/Calma/calma-data.json` | Sin base de datos ni servicios: escritura atómica, copia del guardado anterior en `calma-data.bak.json` y guardado inmediato al cerrar. Si el archivo se daña, no se sobrescribe: se aparta, se recupera la copia y la app te avisa. |
 | Voz | **Web Speech API** con voces de Windows (SAPI) | Gratis y sin conexión. |
 | Grabación | **MediaRecorder** | Grabar y reproducir en memoria, sin guardar nada. |
 | Tipografía | **Inter** empaquetada (`@fontsource`) | Nada se descarga de internet. |

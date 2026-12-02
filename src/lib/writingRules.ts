@@ -1,0 +1,214 @@
+// Corrector local para la práctica libre de escritura. No es una IA: detecta,
+// con reglas, los errores más típicos de hispanohablantes en nivel inicial y
+// explica por qué. Lo que no detecta se compara con el texto modelo.
+
+export interface WritingIssue {
+  ruleId: string;
+  tag: string;
+  start: number;
+  end: number;
+  wrong: string;
+  fix: string;
+  why: string;
+}
+
+interface Rule {
+  id: string;
+  tag: string;
+  re: RegExp; // siempre con flag g e i
+  fix: (m: RegExpExecArray) => string;
+  why: string;
+}
+
+const DAYS = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday';
+const JOBS = 'developer|programmer|teacher|student|engineer|doctor|designer|nurse|manager|tester|analyst|waiter|lawyer|architect';
+const VOWEL_JOBS = /^(engineer|architect|analyst)/i;
+
+// Respeta la mayúscula inicial del original, pero «I» (yo) se queda siempre en mayúscula.
+const keepCase = (orig: string, rep: string) =>
+  /^I\b/.test(rep) ? rep : orig[0] === orig[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+const subj = (s: string) => (s.toLowerCase() === 'i' ? 'I' : s);
+
+const RULES: Rule[] = [
+  {
+    id: 'edad-have',
+    tag: 'edad',
+    re: /\b(I|you|he|she|we|they) (have|has) (\d+|[a-z]+(?:-[a-z]+)?) years( old)?\b/gi,
+    fix: (m) => `${subj(m[1])} ${beFor(m[1])} ${m[3]} years old`,
+    why: 'La edad se dice con «to be», no con «have»: I’m 30 (years old).',
+  },
+  {
+    id: 'agree',
+    tag: 'to-be',
+    re: /\b(I am|I'm) agree\b/gi,
+    fix: () => 'I agree',
+    why: '«Agree» ya es un verbo («estar de acuerdo»): se dice «I agree», sin «am».',
+  },
+  {
+    id: 'hungry-have',
+    tag: 'estado-animo',
+    re: /\b(I|you|he|she|we|they) (have|has) (hungry|thirsty|sleepy|cold|hot|right)\b/gi,
+    fix: (m) => `${subj(m[1])} ${beFor(m[1])} ${m[3]}`,
+    why: 'Hambre, sed, frío, calor o razón «se están» en inglés: I’m hungry, you’re right.',
+  },
+  {
+    id: 'i-is',
+    tag: 'to-be',
+    re: /\bI (is|are)\b/g,
+    fix: () => 'I am',
+    why: 'Con «I» el verbo to be es «am».',
+  },
+  {
+    id: 'he-are',
+    tag: 'to-be',
+    re: /\b(he|she|it) (are|am)\b/gi,
+    fix: (m) => `${m[1]} is`,
+    why: 'Con he / she / it se usa «is».',
+  },
+  {
+    id: 'we-is',
+    tag: 'to-be',
+    re: /\b(we|you|they) (is|am)\b/gi,
+    fix: (m) => `${m[1]} are`,
+    why: 'Con we / you / they se usa «are».',
+  },
+  {
+    id: 'people-is',
+    tag: 'to-be',
+    re: /\bpeople is\b/gi,
+    fix: () => 'people are',
+    why: '«People» es plural en inglés: people are.',
+  },
+  {
+    id: 'job-article',
+    tag: 'articulo-profesion',
+    re: new RegExp(`\\b(I am|I'm|you are|you're|he is|he's|she is|she's) (${JOBS})\\b`, 'gi'),
+    fix: (m) => `${m[1]} ${VOWEL_JOBS.test(m[2]) ? 'an' : 'a'} ${m[2]}`,
+    why: 'Con las profesiones en singular hay que poner «a» (o «an» delante de vocal): I’m a developer.',
+  },
+  {
+    id: 'a-vowel',
+    tag: 'articulo-profesion',
+    re: /\ba (engineer|architect|analyst|apple|orange|email|hour|idea|office|umbrella)\b/gi,
+    fix: (m) => `an ${m[1]}`,
+    why: 'Delante de sonido vocal, «a» se convierte en «an»: an engineer, an email.',
+  },
+  {
+    id: 'lower-i',
+    tag: 'i-mayuscula',
+    re: /(^|[^A-Za-z'])i(?=( |'m|'ve|'ll|'d|$))/g,
+    fix: (m) => `${m[1]}I`,
+    why: '«I» (yo) siempre se escribe en mayúscula.',
+  },
+  {
+    id: 'is-no-subject',
+    tag: 'sujeto-obligatorio',
+    re: /(^|[.!]\s+)(Is|Are) (very |so |really )?(good|nice|bad|cold|hot|late|early|ready|easy|difficult|important|tired|happy|busy)\b(?![^.!?]*\?)/g,
+    fix: (m) => `${m[1]}${m[2] === 'Is' ? 'It is' : 'They are'} ${m[3] ?? ''}${m[4]}`,
+    why: 'En inglés el sujeto es obligatorio. Si no hay otro, se usa «it»: It is good.',
+  },
+  {
+    id: 'from-where',
+    tag: 'to-be-pregunta',
+    re: /\bfrom where are you\b/gi,
+    fix: () => 'where are you from',
+    why: 'En inglés «from» va al final de la pregunta: Where are you from?',
+  },
+  {
+    id: 'in-day',
+    tag: 'preposiciones-tiempo',
+    re: new RegExp(`\\bin (${DAYS})\\b`, 'gi'),
+    fix: (m) => `on ${m[1]}`,
+    why: 'Con los días de la semana se usa «on»: on Monday.',
+  },
+  {
+    id: 'he-dont',
+    tag: 'tercera-persona',
+    re: /\b(he|she|it) don't\b/gi,
+    fix: (m) => `${m[1]} doesn't`,
+    why: 'Con he / she / it la negativa es «doesn’t».',
+  },
+  {
+    id: 'third-person',
+    tag: 'tercera-persona',
+    re: /(?<!\b(?:does|did|can|could|will|would|should|must|doesn't|didn't|can't|won't|let|help|make|to)\s)\b(he|she|it) (work|live|study|like|want|need|play|eat|speak|read|write|drink|go|do|have)\b/gi,
+    fix: (m) => `${m[1]} ${thirdPerson(m[2])}`,
+    why: 'En presente simple, con he / she / it el verbo lleva -s: she works.',
+  },
+  {
+    id: 'did-past',
+    tag: 'did-forma-base',
+    re: /\b(did|didn't) (\w+ )?(went|ate|saw|had|did|was|were|made|came|took|got|bought|worked|played|studied)\b/gi,
+    fix: (m) => `${m[1]} ${m[2] ?? ''}${baseForm(m[3])}`,
+    why: 'Después de «did / didn’t» el verbo va en forma base: didn’t go, did you see.',
+  },
+  {
+    id: 'dont-can',
+    tag: 'can-negativa',
+    re: /\b(don't|doesn't) can\b/gi,
+    fix: () => "can't",
+    why: 'La negativa de «can» es «can’t» (cannot), sin «don’t».',
+  },
+  {
+    id: 'more-er',
+    tag: 'comparativos',
+    re: /\bmore (big|small|cheap|easy|fast|old|young|tall|short|good|bad|better|bigger|cheaper|easier)\b/gi,
+    fix: (m) => comparative(m[1]),
+    why: 'Los adjetivos cortos forman el comparativo con -er (bigger), sin «more». Irregulares: good → better.',
+  },
+];
+
+function beFor(subject: string) {
+  const s = subject.toLowerCase();
+  if (s === 'i') return 'am';
+  if (s === 'he' || s === 'she' || s === 'it') return 'is';
+  return 'are';
+}
+
+function thirdPerson(v: string) {
+  const map: Record<string, string> = { go: 'goes', do: 'does', have: 'has', study: 'studies' };
+  return map[v.toLowerCase()] ?? v + 's';
+}
+
+function baseForm(v: string) {
+  const map: Record<string, string> = {
+    went: 'go', ate: 'eat', saw: 'see', had: 'have', did: 'do', was: 'be', were: 'be', made: 'make',
+    came: 'come', took: 'take', got: 'get', bought: 'buy', worked: 'work', played: 'play', studied: 'study',
+  };
+  return map[v.toLowerCase()] ?? v;
+}
+
+function comparative(a: string) {
+  const map: Record<string, string> = {
+    big: 'bigger', small: 'smaller', cheap: 'cheaper', easy: 'easier', fast: 'faster', old: 'older',
+    young: 'younger', tall: 'taller', short: 'shorter', good: 'better', bad: 'worse',
+  };
+  return map[a.toLowerCase()] ?? a;
+}
+
+export function checkWriting(text: string): WritingIssue[] {
+  const issues: WritingIssue[] = [];
+  for (const r of RULES) {
+    r.re.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = r.re.exec(text))) {
+      // Para reglas con prefijo capturado (inicio de frase), el error empieza tras él.
+      const prefix = r.id === 'lower-i' || r.id === 'is-no-subject' ? m[1].length : 0;
+      const start = m.index + prefix;
+      const wrong = m[0].slice(prefix);
+      let fix = r.fix(m).slice(r.id === 'is-no-subject' || r.id === 'lower-i' ? m[1].length : 0);
+      if (r.id !== 'lower-i') fix = keepCase(wrong, fix);
+      if (fix.trim() !== wrong.trim()) issues.push({ ruleId: r.id, tag: r.tag, start, end: start + wrong.length, wrong, fix, why: r.why });
+      if (m[0].length === 0) r.re.lastIndex++;
+    }
+  }
+  // Quita solapes: si dos reglas marcan el mismo trozo, se queda la primera.
+  issues.sort((a, b) => a.start - b.start);
+  const out: WritingIssue[] = [];
+  for (const i of issues) if (!out.some((o) => i.start < o.end && o.start < i.end)) out.push(i);
+  return out;
+}
+
+export function wordCount(t: string) {
+  return t.trim() ? t.trim().split(/\s+/).length : 0;
+}

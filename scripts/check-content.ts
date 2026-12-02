@@ -1,0 +1,134 @@
+// Validación del contenido y del corrector: `npm test`.
+// Comprueba que cada ejercicio tiene solución válida y que la corrección se
+// comporta como se espera con respuestas típicas de alumnos.
+import { ALL_LESSONS, WEEKS } from '../src/content/curriculum';
+import { TAGS } from '../src/content/tags';
+import { checkAnswer, normalize } from '../src/lib/answer';
+import { checkWriting } from '../src/lib/writingRules';
+import type { Exercise, StepWithVariants } from '../src/types';
+
+let fails = 0;
+let checks = 0;
+const fail = (msg: string) => {
+  fails++;
+  console.error('✗ ' + msg);
+};
+const ok = (cond: unknown, msg: string) => {
+  checks++;
+  if (!cond) fail(msg);
+};
+
+// ---------- contenido ----------
+const ids = new Set<string>();
+for (const w of WEEKS) {
+  if (w.lessons.length) ok(w.lessons.length === 5, `Semana ${w.number}: debe tener 5 sesiones`);
+}
+for (const l of ALL_LESSONS) {
+  ok(l.id === `w${String(l.week).padStart(2, '0')}d${l.day}`, `${l.id}: id no coincide con semana/día`);
+  const sections = l.steps.map((s) => s.section);
+  const order = ['repaso', 'explicacion', 'escucha', 'aplicacion'];
+  ok(
+    sections.every((s, i) => i === 0 || order.indexOf(s) >= order.indexOf(sections[i - 1])),
+    `${l.id}: las secciones deben ir en orden repaso → explicación → escucha → aplicación`,
+  );
+  if (!l.quiz) {
+    ok(l.newWords.length >= 4 && l.newWords.length <= 6, `${l.id}: unas 5 palabras nuevas (tiene ${l.newWords.length})`);
+    ok(l.steps.some((s) => s.kind === 'speak'), `${l.id}: falta práctica oral`);
+    ok(l.steps.some((s) => s.kind === 'dictation' || (s.kind === 'choice' && s.hideText)), `${l.id}: falta comprensión auditiva`);
+    ok(l.steps.some((s) => s.kind === 'write'), `${l.id}: falta escritura`);
+  }
+  for (const s of l.steps as StepWithVariants[]) {
+    if (s.kind === 'explain' || s.kind === 'vocab') continue;
+    const ex = s as Exercise;
+    ok(!ids.has(ex.id), `${l.id}: id repetido ${ex.id}`);
+    ids.add(ex.id);
+    for (const v of [ex, ...(s.variants ?? [])]) {
+      ok(v.id === ex.id, `${ex.id}: las variantes deben compartir id`);
+      ok(TAGS[v.tag], `${v.id}: etiqueta desconocida «${v.tag}»`);
+      validate(v);
+    }
+  }
+}
+
+function validate(ex: Exercise) {
+  switch (ex.kind) {
+    case 'choice':
+      ok(ex.answer >= 0 && ex.answer < ex.options.length, `${ex.id}: answer fuera de rango`);
+      ok(new Set(ex.options).size === ex.options.length, `${ex.id}: opciones repetidas`);
+      if (ex.why) ok(ex.why.length === ex.options.length && ex.why[ex.answer] == null, `${ex.id}: «why» mal alineado`);
+      if (ex.hideText) ok(ex.audio, `${ex.id}: hideText sin audio`);
+      break;
+    case 'write':
+    case 'dictation':
+      ok(ex.accept.length > 0, `${ex.id}: sin respuestas aceptadas`);
+      for (const a of ex.accept) ok(checkAnswer(a, ex.accept, ex.hints).verdict === 'correct', `${ex.id}: «${a}» no se acepta a sí misma`);
+      for (const h of ex.hints ?? []) {
+        let valid = true;
+        try {
+          new RegExp(h.pattern);
+        } catch {
+          valid = false;
+        }
+        ok(valid, `${ex.id}: patrón inválido ${h.pattern}`);
+        // Una pista nunca debe dispararse con una respuesta correcta.
+        for (const a of ex.accept) ok(!new RegExp(h.pattern).test(normalize(a, false)), `${ex.id}: la pista «${h.pattern}» salta con la respuesta correcta «${a}»`);
+      }
+      break;
+    case 'order': {
+      const tiles = ex.tiles.map((t) => normalize(t, false));
+      for (const a of ex.accept) {
+        const words = normalize(a, false).split(' ');
+        const pool = [...tiles];
+        const possible = words.every((w) => {
+          const i = pool.indexOf(w);
+          if (i < 0) return false;
+          pool.splice(i, 1);
+          return true;
+        });
+        ok(possible, `${ex.id}: «${a}» no se puede formar con las fichas`);
+      }
+      break;
+    }
+    case 'match':
+      ok(ex.pairs.length >= 3, `${ex.id}: pocas parejas`);
+      ok(new Set(ex.pairs.map((p) => p[1])).size === ex.pairs.length, `${ex.id}: parejas derechas repetidas`);
+      break;
+    case 'speak':
+      ok(ex.text.length > 0, `${ex.id}: sin texto`);
+      break;
+  }
+}
+
+// ---------- corrector de respuestas ----------
+const A = (user: string, accept: string[]) => checkAnswer(user, accept).verdict;
+ok(A("i'm tired", ["I'm tired."]) === 'correct', 'minúsculas y sin punto');
+ok(A('I am tired', ["I'm tired."]) === 'correct', 'contracción expandida');
+ok(A('I’m tired!', ["I'm tired."]) === 'correct', 'apóstrofo tipográfico');
+ok(A("I'm tird", ["I'm tired."]) === 'typo', 'errata de una letra');
+ok(A("You're tired", ["I'm tired."]) === 'wrong', 'sujeto distinto');
+ok(A('Garcia', ['García']) === 'correct', 'tildes');
+ok(A('I tired', ["I'm tired."]) === 'wrong', 'falta verbo no es errata');
+ok(checkAnswer('i am tired', ["I'm tired."]).notes.some((n) => n.includes('mayúscula')), 'avisa de la i minúscula');
+
+// ---------- corrector de escritura ----------
+const W = (t: string) => checkWriting(t).map((i) => i.fix);
+ok(W('I have 30 years.').includes('I am 30 years old'), 'edad con have');
+ok(W("I'm developer.").includes("I'm a developer"), 'artículo con profesión');
+ok(W('She is engineer.').includes('She is an engineer'), 'an con vocal');
+ok(W('She work in Madrid.').includes('She works'), 'tercera persona');
+ok(W('Does she work here?').length === 0, 'sin falso positivo en preguntas con does');
+ok(W('I am agree.').includes('I agree'), 'I am agree');
+ok(W('See you in Monday.').includes('on Monday'), 'in Monday');
+ok(W('Yesterday i was tired.').includes('I'), 'i minúscula');
+ok(W('Is very good.').includes('It is very good'), 'sujeto obligatorio');
+ok(W('Is it good?').length === 0, 'pregunta correcta sin errores');
+ok(W("Hello! My name is Víctor. I'm 30 years old. I'm a developer from Spain.").length === 0, 'texto correcto sin errores');
+ok(W("I didn't went to work.").includes("didn't go"), 'did + forma base');
+ok(W('and i have 30 years').includes('I am 30 years old'), 'edad con i minúscula mantiene I');
+
+console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
+if (fails) {
+  console.error(`${fails} fallos`);
+  (globalThis as { process?: { exit: (c: number) => void } }).process?.exit(1);
+}
+console.log('Todo correcto ✓');

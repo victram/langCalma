@@ -1,0 +1,32 @@
+// Conceptos que se trabajan. Agrupan los errores en «Mis errores» y en el resumen.
+export const TAGS: Record<string, string> = {
+  saludos: 'Saludos y despedidas',
+  presentacion: 'Presentarse',
+  abecedario: 'Abecedario',
+  deletrear: 'Deletrear',
+  cortesia: 'Cortesía',
+  numeros: 'Números',
+  'numeros-teen-ty': 'Números -teen / -ty',
+  pronombres: 'Pronombres personales',
+  'to-be': 'Verbo to be',
+  'to-be-negativa': 'To be: negativa',
+  'to-be-pregunta': 'To be: preguntas',
+  'respuestas-cortas': 'Respuestas cortas',
+  contracciones: 'Contracciones',
+  edad: 'Decir la edad',
+  'articulo-profesion': 'a/an con profesiones',
+  origen: 'Origen y nacionalidad',
+  'estado-animo': 'Estado de ánimo',
+  'i-mayuscula': '«I» en mayúscula',
+  'tercera-persona': 'Tercera persona -s',
+  'sujeto-obligatorio': 'Sujeto obligatorio',
+  'preposiciones-tiempo': 'Preposiciones de tiempo',
+  'pasado-irregular': 'Pasado irregular',
+  'did-forma-base': 'did + forma base',
+  comparativos: 'Comparativos',
+  'can-negativa': 'can / can’t',
+  vocabulario: 'Vocabulario',
+  escucha: 'Comprensión auditiva',
+};
+
+export const tagLabel = (t: string) => TAGS[t] ?? t;

@@ -1,0 +1,144 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { AppState, MistakeRecord } from '../types';
+import { configureSpeech } from './speech';
+
+declare global {
+  interface Window {
+    calma?: {
+      loadState: () => Promise<AppState | null>;
+      saveState: (s: AppState) => Promise<boolean>;
+      dataPath: () => Promise<string>;
+      saveText: (name: string, content: string) => Promise<string | null>;
+    };
+  }
+}
+
+const LS_KEY = 'calma-state';
+
+export function freshState(): AppState {
+  return {
+    version: 1,
+    name: '',
+    createdAt: new Date().toISOString(),
+    settings: { rate: 0.9, showPron: true, dailyMinutes: 30 },
+    lessons: {},
+    mistakes: {},
+    activity: {},
+    writings: [],
+    sessions: [],
+  };
+}
+
+async function load(): Promise<AppState> {
+  let s: AppState | null = null;
+  if (window.calma) s = await window.calma.loadState();
+  else {
+    const raw = localStorage.getItem(LS_KEY);
+    s = raw ? JSON.parse(raw) : null;
+  }
+  return { ...freshState(), ...(s ?? {}), settings: { ...freshState().settings, ...(s?.settings ?? {}) } };
+}
+
+function persist(s: AppState) {
+  if (window.calma) return window.calma.saveState(s);
+  localStorage.setItem(LS_KEY, JSON.stringify(s));
+}
+
+/** Fecha local AAAA-MM-DD (no UTC: la sesión de las 23:30 cuenta para hoy). */
+export function today(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+interface Ctx {
+  state: AppState;
+  update: (fn: (draft: AppState) => void) => void;
+}
+
+const StoreCtx = createContext<Ctx | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const latest = useRef<AppState | null>(null);
+
+  useEffect(() => {
+    load().then((s) => {
+      latest.current = s;
+      setState(s);
+    });
+    const flush = () => latest.current && persist(latest.current);
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
+  }, []);
+
+  useEffect(() => {
+    if (state) configureSpeech({ voiceURI: state.settings.voiceURI, rate: state.settings.rate });
+  }, [state?.settings.voiceURI, state?.settings.rate]);
+
+  const update = useCallback((fn: (d: AppState) => void) => {
+    setState((prev) => {
+      if (!prev) return prev;
+      const draft: AppState = structuredClone(prev);
+      fn(draft);
+      latest.current = draft;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => persist(draft), 300);
+      return draft;
+    });
+  }, []);
+
+  if (!state) return <div className="boot">Cargando…</div>;
+  return <StoreCtx.Provider value={{ state, update }}>{children}</StoreCtx.Provider>;
+}
+
+export function useStore() {
+  const c = useContext(StoreCtx);
+  if (!c) throw new Error('useStore fuera de StoreProvider');
+  return c;
+}
+
+// ---------- Mutaciones de uso común ----------
+
+export function addActivity(d: AppState, patch: { seconds?: number; exercises?: number; correct?: number; sessions?: number }) {
+  const k = today();
+  const a = (d.activity[k] ??= { seconds: 0, exercises: 0, correct: 0, sessions: 0 });
+  a.seconds += patch.seconds ?? 0;
+  a.exercises += patch.exercises ?? 0;
+  a.correct += patch.correct ?? 0;
+  a.sessions += patch.sessions ?? 0;
+}
+
+export function recordMistake(
+  d: AppState,
+  m: Pick<MistakeRecord, 'key' | 'tag' | 'source' | 'prompt' | 'wrong' | 'correct' | 'explain'>,
+) {
+  const now = new Date().toISOString();
+  const prev = d.mistakes[m.key];
+  if (prev) {
+    prev.count += 1;
+    prev.streak = 0;
+    prev.wrong = m.wrong;
+    prev.lastAt = now;
+    delete prev.resolvedAt;
+  } else {
+    d.mistakes[m.key] = { ...m, count: 1, streak: 0, firstAt: now, lastAt: now };
+  }
+}
+
+/** En un repaso: acertar 3 veces seguidas marca el error como superado. */
+export const STREAK_TO_RESOLVE = 3;
+
+export function recordReviewHit(d: AppState, key: string) {
+  const m = d.mistakes[key];
+  if (!m || m.resolvedAt) return;
+  m.streak += 1;
+  m.lastAt = new Date().toISOString();
+  if (m.streak >= STREAK_TO_RESOLVE) m.resolvedAt = m.lastAt;
+}
+
+export function pendingMistakes(s: AppState): MistakeRecord[] {
+  return Object.values(s.mistakes)
+    .filter((m) => !m.resolvedAt)
+    .sort((a, b) => b.count - a.count || b.lastAt.localeCompare(a.lastAt));
+}

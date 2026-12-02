@@ -724,6 +724,7 @@ const d4: Lesson = {
       body: ['Los primeros números son «de memoria». Escúchalos y repítelos en voz alta.'],
       table: {
         head: ['Número', 'Inglés', 'Suena (aprox.)'],
+        speak: 1,
         rows: [
           ['0', 'zero', 'síro'],
           ['1', 'one', 'uán'],

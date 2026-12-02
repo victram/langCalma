@@ -25,12 +25,13 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 | --- | --- | --- |
 | 1 · Los cimientos | 1 · Primeras palabras y sonidos | ✅ 5 sesiones |
 | | 2 · Pronombres y verbo «to be» | ✅ 5 sesiones |
-| | 3 · Objetos y artículos · 4 · Descripciones y posesiones | 🕓 en preparación |
+| | 3 · Objetos y artículos | ✅ 5 sesiones |
+| | 4 · Descripciones y posesiones (+ repaso del mes) | ✅ 5 sesiones |
 | 2 · Hablar del día a día | 5–8 | 🕓 en preparación |
 | 3 · Situaciones cotidianas y pasado | 9–12 | 🕓 en preparación |
 | 4 · Conectar ideas y conversar | 13–16 | 🕓 en preparación |
 
-El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…).
+El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…) y para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…).
 
 ## Tecnologías
 

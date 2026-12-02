@@ -3,6 +3,8 @@
 import type { Lesson, Month, Week, WritingPrompt } from '../types';
 import { week01, writing01 } from './week01';
 import { week02, writing02 } from './week02';
+import { week03, writing03 } from './week03';
+import { week04, writing04 } from './week04';
 
 export const MONTHS: Month[] = [
   { number: 1, title: 'Los cimientos', goal: 'Presentarme y describir personas y objetos con frases sencillas.' },
@@ -32,8 +34,8 @@ const META: WeekMeta[] = [
   { number: 16, month: 4, title: 'Integración y conversaciones', topics: ['Presentarte y hablar de tu trabajo', 'Explicar tu rutina', 'Pedir ayuda y aclaraciones', 'Describir un problema', 'Pasado y planes', 'Simulaciones y evaluación final'] },
 ];
 
-const LESSONS: Record<number, Lesson[]> = { 1: week01, 2: week02 };
-const WRITING: Record<number, WritingPrompt[]> = { 1: writing01, 2: writing02 };
+const LESSONS: Record<number, Lesson[]> = { 1: week01, 2: week02, 3: week03, 4: week04 };
+const WRITING: Record<number, WritingPrompt[]> = { 1: writing01, 2: writing02, 3: writing03, 4: writing04 };
 
 export const WEEKS: Week[] = META.map((m) => ({ ...m, lessons: LESSONS[m.number] ?? [], writing: WRITING[m.number] ?? [] }));
 

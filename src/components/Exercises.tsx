@@ -86,7 +86,7 @@ export function ExplainView({ step }: { step: ExplainStep }) {
               <tr key={i}>
                 {r.map((c, j) => (
                   <td key={j} className={j === 0 ? 'strong' : ''}>
-                    {j === 0 && /[a-z]/i.test(c) ? (
+                    {j === (step.table?.speak ?? 0) && /[a-z]/i.test(c) ? (
                       <span className="with-speaker">
                         <Speaker text={c} size="sm" slow={false} /> {c}
                       </span>

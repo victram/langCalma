@@ -89,9 +89,64 @@ const RULES: Rule[] = [
   {
     id: 'a-vowel',
     tag: 'articulo-profesion',
-    re: /\ba (engineer|architect|analyst|apple|orange|email|hour|idea|office|umbrella)\b/gi,
+    re: /\ba (engineer|architect|analyst|apple|orange|email|hour|idea|office|umbrella|old|interesting|expensive|easy)\b/gi,
     fix: (m) => `an ${m[1]}`,
-    why: 'Delante de sonido vocal, «a» se convierte en «an»: an engineer, an email.',
+    why: 'Delante de sonido vocal, «a» se convierte en «an»: an engineer, an email, an old car.',
+  },
+  {
+    id: 'an-consonant',
+    tag: 'a-an',
+    re: /\ban (book|key|laptop|chair|table|phone|pen|bag|car|house|cup|desk|door|window|dog|cat|new|big|small|good|red|blue|black|white|brother|sister|developer|teacher)\b/gi,
+    fix: (m) => `a ${m[1]}`,
+    why: 'Delante de sonido consonante se usa «a»: a book, a new car.',
+  },
+  {
+    id: 'adj-after-noun',
+    tag: 'posicion-adjetivo',
+    re: /\b(a|an|the|my|your|his|her|our|their) (car|house|laptop|phone|city|book|dog|cat|chair|table|kitchen|cup|office|team) (big|small|new|old|cheap|expensive|red|blue|green|black|white|grey|brown|yellow|beautiful)\b/gi,
+    fix: (m) => {
+      const art = /^an?$/i.test(m[1]) ? (/^[aeiou]/i.test(m[3]) ? 'an' : 'a') : m[1];
+      return `${art} ${m[3]} ${m[2]}`;
+    },
+    why: 'En inglés el adjetivo va ANTES del nombre: a red car, my new laptop.',
+  },
+  {
+    id: 'adj-plural',
+    tag: 'adjetivo-plural',
+    re: /\b(bigs|smalls|olds|cheaps|reds|blues|greens|blacks|whites|browns|yellows|expensives|beautifuls|talls|shorts|longs)( [a-z]+s)\b/gi,
+    fix: (m) => `${m[1].slice(0, -1)}${m[2]}`,
+    why: 'Los adjetivos no tienen plural: two red cars, the big houses.',
+  },
+  {
+    id: 'irregular-plural',
+    tag: 'plurales-irregulares',
+    re: /\b(childs|childrens|mans|womans|womens|peoples|foots|tooths|mouses)\b/gi,
+    fix: (m) =>
+      ({ childs: 'children', childrens: 'children', mans: 'men', womans: 'women', womens: 'women', peoples: 'people', foots: 'feet', tooths: 'teeth', mouses: 'mice' })[
+        m[1].toLowerCase()
+      ] ?? m[1],
+    why: 'Es un plural irregular: child → children, man → men, woman → women, person → people.',
+  },
+  {
+    id: 'the-possessive',
+    tag: 'posesivos',
+    re: /\bthe (my|your|his|her|our|their)\b/gi,
+    fix: (m) => m[1],
+    why: 'Con un posesivo no se pone «the»: my house, no «the my house».',
+  },
+  {
+    id: 'hair-plural',
+    tag: 'describir-personas',
+    re: /\b(long|short|black|brown|blond|white|grey|red) hairs\b/gi,
+    fix: (m) => `${m[1]} hair`,
+    why: '«hair» (el pelo de la cabeza) es incontable: long hair, sin -s.',
+  },
+  {
+    id: 'have-trait-the',
+    tag: 'describir-personas',
+    re: /\b(has|have) the (hair|eyes) (long|short|black|brown|blond|blue|green|grey)\b/gi,
+    fix: (m) => `${m[1]} ${m[3]} ${m[2]}`,
+    why: 'Para el físico: has + adjetivo + nombre, sin «the»: She has blue eyes.',
   },
   {
     id: 'lower-i',

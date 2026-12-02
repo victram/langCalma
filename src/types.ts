@@ -124,7 +124,8 @@ export interface ExplainStep {
   /** Párrafos cortos. Una sola idea por tarjeta. Admite **negrita**. */
   body: string[];
   examples?: Example[];
-  table?: { head: string[]; rows: string[][] };
+  /** speak: columna que se puede escuchar (por defecto 0; -1 = ninguna). */
+  table?: { head: string[]; rows: string[][]; speak?: number };
   tip?: string;
 }
 

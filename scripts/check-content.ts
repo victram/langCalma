@@ -126,6 +126,16 @@ ok(W("Hello! My name is Víctor. I'm 30 years old. I'm a developer from Spain.")
 ok(W("I didn't went to work.").includes("didn't go"), 'did + forma base');
 ok(W('and i have 30 years').includes('I am 30 years old'), 'edad con i minúscula mantiene I');
 
+ok(W('I have a car red.').includes('a red car'), 'adjetivo detrás del nombre');
+ok(W('It is a car old.').includes('an old car'), 'adjetivo detrás + an');
+ok(W('two reds cars').includes('red cars'), 'adjetivo en plural');
+ok(W('My childs are here.').includes('children'), 'plural irregular');
+ok(W('The my house is big.').includes('My'), 'the + posesivo');
+ok(W('It is an book.').includes('a book'), 'an + consonante');
+ok(W('She has long hairs.').includes('long hair'), 'hair incontable');
+ok(W('She has the eyes blue.').includes('has blue eyes'), 'has the eyes blue');
+ok(W('I have a red car and two small dogs. My sister has long hair.').length === 0, 'descripción correcta sin errores');
+
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {
   console.error(`${fails} fallos`);

@@ -19,6 +19,8 @@ export type Route =
   | { name: 'intro'; lessonId: string }
   | { name: 'player'; mode: 'lesson'; lessonId: string }
   | { name: 'player'; mode: 'review'; tag?: string }
+  | { name: 'player'; mode: 'dictation' }
+  | { name: 'player'; mode: 'daily' }
   | { name: 'writing' }
   | { name: 'errors' }
   | { name: 'progress' }
@@ -56,14 +58,14 @@ export default function App() {
     const main = document.querySelector<HTMLElement>('.main');
     main?.scrollTo(0, 0);
     // Si se navega desde el menú, el foco pasa al contenido nuevo.
-    if (document.activeElement?.closest('.nav')) requestAnimationFrame(() => main?.focus({ preventScroll: true }));
+    if (document.activeElement?.closest('.bottom-nav')) requestAnimationFrame(() => main?.focus({ preventScroll: true }));
   };
 
   // El reproductor de sesión ocupa toda la ventana, como en el diseño.
   if (route.name === 'player') {
     return (
       <Player
-        key={route.mode === 'lesson' ? route.lessonId : 'review-' + (route.tag ?? '')}
+        key={route.mode === 'lesson' ? route.lessonId : route.mode === 'dictation' || route.mode === 'daily' ? route.mode : 'review-' + (route.tag ?? '')}
         route={route}
         go={go}
       />

@@ -29,6 +29,7 @@ export function freshState(): AppState {
     sessions: [],
     words: {},
     game: freshGame(),
+    reviews: {},
   };
 }
 

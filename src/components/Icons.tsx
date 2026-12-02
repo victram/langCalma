@@ -35,6 +35,9 @@ export const IFlame = ({ size, ...p }: P) => (
 export const IPlay = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
 );
+export const IHeadphones = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z" /></svg>
+);
 export const ITurtle = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M4 15c0-4 3.5-7 8-7s8 3 8 7z" /><path d="M20 13h2M6 15l-1 3M18 15l1 3" /></svg>
 );

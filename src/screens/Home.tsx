@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { Speaker } from '../components/Audio';
-import { IArrow, IBook, IPen, IRedo, ITimer } from '../components/Icons';
+import { IArrow, IHeadphones, IPen, IRedo, ITimer } from '../components/Icons';
+import { dictationPool } from '../lib/dictation';
+import { DAILY_SIZE, dueReviews } from '../lib/review';
 import { WeekChart } from '../components/WeekChart';
 import { ALL_LESSONS, lessonLabel, MONTHS, PASS_SCORE, WEEKS } from '../content/curriculum';
 import { checkAnswer } from '../lib/answer';
@@ -22,6 +24,9 @@ export function Home({ go }: { go: Go }) {
   const next = nextLesson(state);
   const pending = pendingMistakes(state).length;
   const dueErr = dueMistakes(state).length;
+  const dictations = dictationPool(state).length;
+  const dueDaily = dueReviews(state).length;
+  const dailyNow = Math.min(DAILY_SIZE, dueDaily);
   const dueW = dueWords(state).length;
   const week = currentWeekActivity(state);
   const daysThisWeek = week.filter((d) => d.sessions > 0).length;
@@ -81,14 +86,32 @@ export function Home({ go }: { go: Go }) {
             </section>
           )}
 
+          {dailyNow > 0 && (
+            <section className="card daily-card">
+              <span className="q-icon">
+                <IRedo />
+              </span>
+              <div className="col tight grow">
+                <strong>Repaso diario</strong>
+                <span className="muted small">
+                  {dailyNow} ejercicios de sesiones que ya superaste · ~{Math.max(2, Math.round(dailyNow * 0.5))} min
+                  {dueDaily > dailyNow ? ` · quedan ${dueDaily - dailyNow} para otro día` : ''}
+                </span>
+              </div>
+              <button className="btn primary" onClick={() => go({ name: 'player', mode: 'daily' })}>
+                Repasar
+              </button>
+            </section>
+          )}
+
           <h3 className="section-title">Práctica rápida</h3>
           <div className="quick">
-            <button className="card quick-card" onClick={() => go({ name: 'temario' })}>
+            <button className="card quick-card" onClick={() => go({ name: 'player', mode: 'dictation' })}>
               <span className="q-icon">
-                <IBook />
+                <IHeadphones />
               </span>
-              <strong>Temario</strong>
-              <span className="muted small">16 semanas · repite cualquier sesión superada</span>
+              <strong>Dictado</strong>
+              <span className="muted small">{dictations ? `Escucha y escribe · ${dictations} frases de tus sesiones` : 'Se abre al hacer tu primera sesión'}</span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'game' })}>
               <span className="q-icon">

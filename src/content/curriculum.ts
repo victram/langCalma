@@ -1,6 +1,6 @@
 // Temario de 16 semanas (4 meses · 5 sesiones de 30 min por semana).
 // Las semanas sin lecciones aparecen en la ruta como «en preparación».
-import type { Lesson, MatchExercise, Month, Week, WritingPrompt } from '../types';
+import type { DictationExercise, Lesson, MatchExercise, Month, Week, WritingPrompt } from '../types';
 import { week01, writing01 } from './week01';
 import { week02, writing02 } from './week02';
 import { week03, writing03 } from './week03';
@@ -75,7 +75,43 @@ export function withVocabMatch(lesson: Lesson): Lesson {
   return { ...lesson, steps };
 }
 
-export const WEEKS: Week[] = META.map((m) => ({ ...m, lessons: (LESSONS[m.number] ?? []).map(withVocabMatch), writing: WRITING[m.number] ?? [] }));
+/**
+ * Cada sesión acaba la aplicación con un dictado de una frase de ejemplo de su
+ * vocabulario (si no tiene ya dos). Escuchar y escribir obliga a separar las
+ * palabras de oído y une sonido y ortografía.
+ */
+export function withVocabDictation(lesson: Lesson): Lesson {
+  const dictations = lesson.steps.filter((s) => s.kind === 'dictation');
+  if (dictations.length >= 2) return lesson;
+  const heard = new Set(dictations.map((d) => (d as DictationExercise).audio.toLowerCase()));
+  const words = lesson.steps.flatMap((s) => (s.kind === 'vocab' ? s.words : []));
+  const pick = words.find((w) => {
+    const n = w.phrase.trim().split(/\s+/).length;
+    return n >= 3 && n <= 10 && !/[0-9{}]/.test(w.phrase) && !heard.has(w.phrase.toLowerCase());
+  });
+  if (!pick) return lesson;
+  const dictation: DictationExercise = {
+    kind: 'dictation',
+    id: `${lesson.id}-vocab-dictation`,
+    section: 'aplicacion',
+    tag: 'escucha',
+    instruction: 'Escucha y escribe la frase',
+    audio: pick.phrase,
+    accept: [pick.phrase],
+    es: pick.phraseEs,
+    explain: `Usa «${pick.word}» (${pick.es}).`,
+  };
+  const steps = [...lesson.steps];
+  const lastApp = steps.map((s) => s.section).lastIndexOf('aplicacion');
+  steps.splice(lastApp < 0 ? steps.length : lastApp + 1, 0, dictation);
+  return { ...lesson, steps };
+}
+
+export const WEEKS: Week[] = META.map((m) => ({
+  ...m,
+  lessons: (LESSONS[m.number] ?? []).map((l) => withVocabDictation(withVocabMatch(l))),
+  writing: WRITING[m.number] ?? [],
+}));
 
 export const ALL_LESSONS: Lesson[] = WEEKS.flatMap((w) => w.lessons);
 

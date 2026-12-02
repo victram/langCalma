@@ -144,3 +144,33 @@ function safeTest(p: string, s: string) {
 function sameWordCount(a: string, b: string) {
   return a.split(' ').length === b.split(' ').length;
 }
+
+export type DiffWord = { word: string; status: 'ok' | 'typo' | 'missing' | 'extra' };
+
+/**
+ * Compara un dictado con la frase correcta palabra a palabra (subsecuencia común
+ * más larga): qué palabras están bien, cuáles tienen una errata, cuáles faltan y
+ * cuáles sobran. Una palabra cambiada aparece como «sobra» + «falta» seguidas.
+ */
+export function wordDiff(given: string, expected: string): DiffWord[] {
+  const a = normalize(given).split(' ').filter(Boolean);
+  const b = normalize(expected).split(' ').filter(Boolean);
+  const same = (x: string, y: string) => x === y || (y.length > 3 && levenshtein(x, y) <= 1);
+  const dp = Array.from({ length: a.length + 1 }, () => Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--) dp[i][j] = same(a[i], b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out: DiffWord[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (same(a[i], b[j])) {
+      out.push({ word: b[j], status: a[i] === b[j] ? 'ok' : 'typo' });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) out.push({ word: a[i++], status: 'extra' });
+    else out.push({ word: b[j++], status: 'missing' });
+  }
+  while (i < a.length) out.push({ word: a[i++], status: 'extra' });
+  while (j < b.length) out.push({ word: b[j++], status: 'missing' });
+  return out;
+}

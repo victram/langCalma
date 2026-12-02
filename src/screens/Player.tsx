@@ -10,6 +10,8 @@ import { lessonById, lessonLabel, PASS_SCORE } from '../content/curriculum';
 import { tagLabel } from '../content/tags';
 import { isExercise, pickVariant, reviewExercise } from '../lib/progress';
 import { stopSpeaking } from '../lib/speech';
+import { dictationPractice } from '../lib/dictation';
+import { dailyReview, scheduleReview } from '../lib/review';
 import { addActivity, dueMistakes, mistakeDue, pendingMistakes, recordMistake, recordReviewHit, useStore } from '../lib/store';
 import { sessionSummary, type SessionResult } from '../lib/summary';
 import { SECTION_LABEL, type Exercise, type Section, type Step } from '../types';
@@ -21,6 +23,8 @@ interface QItem {
   retry?: boolean;
   /** Error traído de «Mis errores». */
   review?: boolean;
+  /** Ejercicio ya aprendido que vuelve en el repaso diario. */
+  daily?: boolean;
 }
 
 type PlayerRoute = Extract<Route, { name: 'player' }>;
@@ -47,6 +51,8 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       steps.splice(firstNonReview < 0 ? 0 : firstNonReview, 0, ...carry);
       return steps;
     }
+    if (route.mode === 'daily') return dailyReview(state).map((step) => ({ step, daily: true }));
+    if (route.mode === 'dictation') return dictationPractice(state, Date.now() % 233280).map((step) => ({ step }));
     const tag = route.mode === 'review' ? route.tag : undefined;
     const all = pendingMistakes(state).filter((m) => !tag || m.tag === tag);
     // Primero los que tocan hoy; si no toca ninguno (repaso a petición), todos.
@@ -81,6 +87,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     const firstTry = !item.retry;
     update((d) => {
       if (firstTry) addActivity(d, { exercises: 1, correct: o.correct ? 1 : 0 });
+      if (item.daily && firstTry) scheduleReview(d, ex.id, o.correct);
       if (!o.correct) {
         recordMistake(d, {
           key: ex.id,
@@ -158,15 +165,25 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (finished) return <SessionEnd result={finished} isReview={!lesson} go={go} />;
+  const isDictation = route.mode === 'dictation';
+  const isDaily = route.mode === 'daily';
+  const practice = isDictation ? 'dictation' : isDaily ? 'daily' : undefined;
+
+  if (finished) return <SessionEnd result={finished} isReview={!lesson} practice={practice} go={go} />;
 
   if (!queue.length) {
     return (
       <div className="player">
         <div className="player-empty">
-          <h1>No tienes errores pendientes</h1>
-          <p className="muted">Cuando falles algo en una sesión, aparecerá aquí para repasarlo.</p>
-          <button className="btn primary" onClick={() => go({ name: 'errors' })}>
+          <h1>{isDictation ? 'Todavía no hay dictados' : isDaily ? 'Hoy no te toca repasar nada' : 'No tienes errores pendientes'}</h1>
+          <p className="muted">
+            {isDictation
+              ? 'Haz tu primera sesión del temario y sus frases aparecerán aquí para practicar el dictado.'
+              : isDaily
+                ? 'Lo que aprendes en cada sesión superada vuelve al día siguiente y, si lo aciertas, cada vez más espaciado.'
+                : 'Cuando falles algo en una sesión, aparecerá aquí para repasarlo.'}
+          </p>
+          <button className="btn primary" onClick={() => go(practice ? { name: 'home' } : { name: 'errors' })}>
             Volver
           </button>
         </div>
@@ -174,7 +191,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     );
   }
 
-  const title = lesson ? `${lessonLabel(lesson)} · ${lesson.title}` : 'Repaso de errores';
+  const title = lesson ? `${lessonLabel(lesson)} · ${lesson.title}` : isDictation ? 'Dictado' : isDaily ? 'Repaso diario' : 'Repaso de errores';
   const showFooterContinue = !isEx || (step.kind === 'speak' && outcome);
 
   return (
@@ -201,7 +218,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       <div className="player-body">
         <div className="player-inner" key={pos}>
           <div className="section-chip">
-            {item.review ? 'Repaso de tus errores' : item.retry ? 'Otra oportunidad' : SECTION_LABEL[step.section]}
+            {item.review ? 'Repaso de tus errores' : item.retry ? 'Otra oportunidad' : isDictation ? 'Dictado' : isDaily ? 'Repaso de lo aprendido' : SECTION_LABEL[step.section]}
             {isEx && <span className="muted"> · {tagLabel((step as Exercise).tag)}</span>}
           </div>
           {step.kind === 'explain' && <ExplainView step={step} />}
@@ -266,7 +283,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
               <button className="btn" onClick={() => setConfirmExit(false)}>
                 Seguir practicando
               </button>
-              <button className="btn danger" onClick={() => go(lesson ? { name: 'intro', lessonId: lesson.id } : { name: 'errors' })}>
+              <button className="btn danger" onClick={() => go(lesson ? { name: 'intro', lessonId: lesson.id } : practice ? { name: 'home' } : { name: 'errors' })}>
                 Salir
               </button>
             </div>

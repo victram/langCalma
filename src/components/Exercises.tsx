@@ -1,7 +1,7 @@
 // Vistas de cada tipo de paso. Ninguna muestra la solución antes de que el
 // alumno responda: la explicación llega siempre DESPUÉS, en la barra inferior.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { checkAnswer, normalize } from '../lib/answer';
+import { checkAnswer, normalize, wordDiff, type DiffWord } from '../lib/answer';
 import { personalize } from '../lib/progress';
 import { speak } from '../lib/speech';
 import { useStore } from '../lib/store';
@@ -277,8 +277,36 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
           if (e.key === 'Enter' && !e.shiftKey) e.preventDefault();
         }}
       />
+      {outcome && isDictation && normalize(outcome.given) !== normalize(outcome.expected) && <DictationDiff given={outcome.given} expected={outcome.expected} />}
       {outcome && isDictation && (ex as DictationExercise).es && <p className="muted">Traducción: {(ex as DictationExercise).es}</p>}
       <p className="hint-keys">Enter para comprobar · no importan mayúsculas ni puntos · I’m = I am</p>
+    </div>
+  );
+}
+
+const DIFF_SR: Record<DiffWord['status'], string> = { ok: '', typo: ' (con errata)', missing: ' (falta)', extra: ' (sobra)' };
+
+/** Dictado corregido palabra a palabra: bien, con errata, falta o sobra. */
+function DictationDiff({ given, expected }: { given: string; expected: string }) {
+  const diff = wordDiff(given, expected);
+  const ok = diff.filter((d) => d.status === 'ok' || d.status === 'typo').length;
+  const total = diff.filter((d) => d.status !== 'extra').length;
+  return (
+    <div className="dict-diff">
+      <div className="label">
+        Palabra a palabra · {ok} de {total} bien
+      </div>
+      <p lang="en">
+        {diff.map((d, i) => (
+          <span key={i} className={'dw ' + d.status}>
+            {d.word}
+            <span className="sr-only">{DIFF_SR[d.status]}</span>
+          </span>
+        ))}
+      </p>
+      <div className="dict-legend muted small" aria-hidden="true">
+        <span className="dw typo">errata</span> <span className="dw missing">falta</span> <span className="dw extra">sobra</span>
+      </div>
     </div>
   );
 }

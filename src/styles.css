@@ -487,3 +487,18 @@ h3 { font-size: 17px; font-weight: 650; }
   .err-table { grid-template-columns: 1fr 1.4fr 0.7fr 90px; padding: 12px 14px; }
   .hero-title { font-size: 30px; }
 }
+
+/* ---------- Dictado palabra a palabra ---------- */
+.dict-diff { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.dict-diff p { margin: 0; font-size: 18px; line-height: 1.9; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.dw { border-radius: 6px; padding: 0 5px; }
+.dw.ok { color: var(--green); }
+.dw.typo { background: #fff7e6; color: #b45309; text-decoration: underline wavy; text-underline-offset: 4px; }
+.dw.missing { background: var(--red-soft); color: #991b1b; font-weight: 650; border: 1px dashed #f19999; }
+.dw.extra { color: var(--muted); text-decoration: line-through; }
+.dict-legend { display: flex; gap: 6px; align-items: center; }
+
+/* ---------- Repaso diario (Inicio) ---------- */
+.daily-card { flex-direction: row; align-items: center; gap: 14px; border-color: var(--accent-mid); }
+.daily-card .q-icon { margin: 0; }
+.grow { flex: 1; min-width: 0; }

@@ -295,4 +295,6 @@ export interface AppState {
   sessions: SessionLog[];
   words: Record<string, WordStat>;
   game: GameStats;
+  /** Repaso diario de lo aprendido: caja y próxima fecha de cada ejercicio repasado. */
+  reviews: Record<string, { box: number; due: string }>;
 }

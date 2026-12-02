@@ -1,0 +1,68 @@
+{
+  "name": "langcalma",
+  "productName": "Calma",
+  "version": "0.1.0",
+  "description": "Calma: app de escritorio, 100% local, para aprender inglés desde cero con explicaciones en español.",
+  "main": "electron/main.cjs",
+  "author": "victram",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/victram/langCalma.git"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n vite,electron -c blue,magenta \"vite\" \"wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx scripts/check-content.ts",
+    "dist": "vite build && electron-builder --win",
+    "dist:portable": "vite build && electron-builder --win portable"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^36.9.5",
+    "electron-builder": "^26.18.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.victram.calma",
+    "productName": "Calma",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Calma"
+    },
+    "portable": {
+      "artifactName": "Calma-${version}-portable.exe"
+    }
+  }
+}

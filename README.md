@@ -35,9 +35,12 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 | | 10 · Comida y compras | ✅ 5 sesiones |
 | | 11 · Pasado de «to be» | ✅ 5 sesiones |
 | | 12 · Pasado simple (+ repaso del mes) | ✅ 5 sesiones |
-| 4 · Conectar ideas y conversar | 13–16 | 🕓 en preparación |
+| 4 · Conectar ideas y conversar | 13 · Planes y futuro (going to, will) | ✅ 5 sesiones |
+| | 14 · Comparaciones | ✅ 5 sesiones |
+| | 15 · Gustos, consejos y obligaciones | ✅ 5 sesiones |
+| | 16 · Integración y evaluación final | ✅ 5 sesiones |
 
-El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…), para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…), para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…) y para el mes 3 (falta de am/is/are con -ing, verbos de estado, ortografía de -ing, incontables, much/many, some en negativas, was/were, «I born», pasados irregulares, ago y last…).
+El curso está completo: 16 semanas y 80 sesiones. El corrector de escritura incluye reglas para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…), para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…) para el mes 3 (falta de am/is/are con -ing, verbos de estado, ortografía de -ing, incontables, much/many, some en negativas, was/were, «I born», pasados irregulares, ago y last…) y para el mes 4 (will to, will + -s, «bigger that», more + adjetivo corto, «the most big», gooder, expensiver, enjoy to, «I’d like go», should to, «she have to»…).
 
 ## Tecnologías
 

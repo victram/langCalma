@@ -48,7 +48,7 @@ const RULES: Rule[] = [
   {
     id: 'edad-have',
     tag: 'edad',
-    re: /\b(I|you|he|she|we|they) (have|has) (\d+|[a-z]+(?:-[a-z]+)?) years( old)?\b/gi,
+    re: /\b(I|you|he|she|we|they) (have|has) (\d+|[a-z]+(?:-[a-z]+)?) years( old)?\b(?! of)/gi,
     fix: (m) => `${subj(m[1])} ${beFor(m[1])} ${m[3]} years old`,
     why: 'La edad se dice con «to be», no con «have»: I’m 30 (years old).',
   },
@@ -304,7 +304,7 @@ const RULES: Rule[] = [
   {
     id: 'no-be-ing',
     tag: 'presente-continuo',
-    re: /(?<!\b(?:am|is|are|was|were|isn't|aren't|wasn't|weren't|not|see|saw|watch|hear|heard|thank)\s)\b(I|you|we|they|he|she) (working|doing|going|eating|reading|writing|watching|waiting|talking|calling|cooking|sitting|running|making|listening|studying|wearing|looking|testing|building|playing|sleeping|drinking|travelling|planning|trying|raining)\b/gi,
+    re: /(?<!(?:'s|'re|\bam|\bis|\bare|\bwas|were|isn't|aren't|wasn't|weren't|not|see|saw|watch|hear|heard|thank)\s)\b(I|you|we|they|he|she) (working|doing|going|eating|reading|writing|watching|waiting|talking|calling|cooking|sitting|running|making|listening|studying|wearing|looking|testing|building|playing|sleeping|drinking|travelling|planning|trying|raining)\b/gi,
     fix: (m) => `${subj(m[1])} ${beFor(m[1])} ${m[2]}`,
     why: 'El presente continuo necesita el verbo to be: I am working, she is talking.',
   },
@@ -424,10 +424,88 @@ const RULES: Rule[] = [
     fix: (m) => `last ${m[2]}`,
     why: 'Con «last» no se pone preposición: last week, last Saturday.',
   },
+  // mes 4
+  {
+    id: 'will-to',
+    tag: 'will',
+    re: /(\bwill|\bwon't|'ll) to ([a-z]+)\b/gi,
+    fix: (m) => `${m[1]} ${m[2]}`,
+    why: 'will / won’t + verbo en forma base, sin «to»: I will help, it won’t rain.',
+  },
+  {
+    id: 'modal-s',
+    tag: 'will',
+    re: /(\bwill|\bwon't|'ll|\bshould|\bshouldn't|\bmust|\bwould) (goes|works|comes|has|does|is|rains|calls|helps|finishes|makes|takes|gets|lives|wants|needs|plays|studies|watches|sleeps|eats|drinks|starts|arrives)\b/gi,
+    fix: (m) => `${m[1]} ${baseFromThird(m[2])}`,
+    why: 'Después de will, should, must o would el verbo va en forma base, sin -s: she will go, he should rest.',
+  },
+  {
+    id: 'than-that',
+    tag: 'comparativos',
+    re: /\b(bigger|smaller|cheaper|faster|slower|older|younger|taller|shorter|worse|easier|higher|longer|hotter|nicer|more (?:expensive|comfortable|interesting|modern|popular|beautiful|important|difficult)) that\b/gi,
+    fix: (m) => `${m[1]} than`,
+    why: 'Al comparar, «que» se dice than: bigger than, more expensive than.',
+  },
+  {
+    id: 'most-short',
+    tag: 'superlativos',
+    re: /\bthe most (big|small|cheap|fast|slow|old|young|tall|short|high|long|good|bad|easy|nice|hot)\b/gi,
+    fix: (m) => `the ${superlative(m[1])}`,
+    why: 'Los adjetivos cortos forman el superlativo con -est: the biggest. Irregulares: the best, the worst.',
+  },
+  {
+    id: 'irregular-comparative',
+    tag: 'comparativos',
+    re: /\b(gooder|badder|goodest|baddest)\b/gi,
+    fix: (m) => ({ gooder: 'better', badder: 'worse', goodest: 'best', baddest: 'worst' })[m[1].toLowerCase()] ?? m[1],
+    why: 'good y bad son irregulares: good → better → the best; bad → worse → the worst.',
+  },
+  {
+    id: 'long-er',
+    tag: 'comparativos',
+    re: /\b(expensiver|interestinger|beautifuler|comfortabler|importanter|popularer|moderner|difficulter|dangerouser)\b/gi,
+    fix: (m) => `more ${m[1].slice(0, -2).replace(/(v|bl)$/i, '$1e')}`,
+    why: 'Los adjetivos largos forman el comparativo con more: more expensive, more comfortable.',
+  },
+  {
+    id: 'enjoy-to',
+    tag: 'gustos-ing',
+    re: /\b(enjoy|enjoys|enjoyed|mind) to ([a-z]+)\b/gi,
+    fix: (m) => `${m[1]} ${ingForm(m[2])}`,
+    why: 'Después de enjoy y mind el verbo va en -ing: I enjoy cooking, I don’t mind waiting.',
+  },
+  {
+    id: 'would-like-to',
+    tag: 'would-like',
+    re: /(\bwould like|'d like) (go|come|have|eat|drink|join|see|book|order|try|talk|speak|ask|be|know|visit|work|meet|buy|travel|learn|improve)\b/gi,
+    fix: (m) => `${m[1]} to ${m[2]}`,
+    why: 'would like + to + verbo: I’d like to go. (Con una cosa, sin to: I’d like a coffee.)',
+  },
+  {
+    id: 'should-to',
+    tag: 'should',
+    re: /\b(should|shouldn't|must|mustn't) to ([a-z]+)\b/gi,
+    fix: (m) => `${m[1]} ${m[2]}`,
+    why: 'should y must van sin «to»: You should rest. (have to sí lleva to.)',
+  },
+  {
+    id: 'shoulds',
+    tag: 'should',
+    re: /\b(he|she|it) (shoulds|musts|woulds|wills)\b/gi,
+    fix: (m) => `${m[1]} ${m[2].slice(0, -1)}`,
+    why: 'should, must, will y would nunca llevan -s: she should, he will.',
+  },
+  {
+    id: 'she-have-to',
+    tag: 'have-to',
+    re: /\b(he|she|it) have to\b/gi,
+    fix: (m) => `${m[1]} has to`,
+    why: 'Con he / she / it: has to (She has to work).',
+  },
   {
     id: 'more-er',
     tag: 'comparativos',
-    re: /\bmore (big|small|cheap|easy|fast|old|young|tall|short|good|bad|better|bigger|cheaper|easier)\b/gi,
+    re: /\bmore (big|small|cheap|easy|fast|slow|old|young|tall|short|high|long|hot|nice|good|bad|better|bigger|cheaper|easier|faster|worse)\b/gi,
     fix: (m) => comparative(m[1]),
     why: 'Los adjetivos cortos forman el comparativo con -er (bigger), sin «more». Irregulares: good → better.',
   },
@@ -447,7 +525,7 @@ function thirdPerson(v: string) {
 
 function baseFromThird(v: string) {
   const s = v.toLowerCase();
-  const map: Record<string, string> = { goes: 'go', has: 'have', studies: 'study', watches: 'watch', finishes: 'finish' };
+  const map: Record<string, string> = { goes: 'go', has: 'have', studies: 'study', watches: 'watch', finishes: 'finish', does: 'do', is: 'be' };
   return map[s] ?? s.slice(0, -1);
 }
 
@@ -466,8 +544,23 @@ function comparative(a: string) {
   const map: Record<string, string> = {
     big: 'bigger', small: 'smaller', cheap: 'cheaper', easy: 'easier', fast: 'faster', old: 'older',
     young: 'younger', tall: 'taller', short: 'shorter', good: 'better', bad: 'worse',
+    slow: 'slower', high: 'higher', long: 'longer', hot: 'hotter', nice: 'nicer',
   };
   return map[a.toLowerCase()] ?? a;
+}
+
+function superlative(a: string) {
+  const map: Record<string, string> = { good: 'best', bad: 'worst', big: 'biggest', hot: 'hottest', easy: 'easiest', nice: 'nicest' };
+  return map[a.toLowerCase()] ?? a.toLowerCase() + 'est';
+}
+
+function ingForm(v: string) {
+  const s = v.toLowerCase();
+  if (/ing$/.test(s)) return s;
+  if (/^(run|swim|get|stop|sit|shop|plan|put|cut|begin)$/.test(s)) return s + s.slice(-1) + 'ing';
+  if (/ie$/.test(s)) return s.slice(0, -2) + 'ying';
+  if (/[^e]e$/.test(s)) return s.slice(0, -1) + 'ing';
+  return s + 'ing';
 }
 
 export function checkWriting(text: string): WritingIssue[] {

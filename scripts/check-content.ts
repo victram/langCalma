@@ -187,6 +187,38 @@ ok(
   'texto correcto del mes 3 sin errores',
 );
 
+// mes 4
+ok(W('I will to help you.').includes('will help'), 'will to');
+ok(W("I'll to call you.").includes("'ll call"), "'ll to");
+ok(W('She will goes tomorrow.').includes('will go'), 'will + -s');
+ok(W('He should works less.').includes('should work'), 'should + -s');
+ok(W('It will is sunny.').includes('will be'), 'will is');
+ok(W('Madrid is bigger that Valencia.').includes('bigger than'), 'bigger that');
+ok(W('It is more expensive that the other one.').includes('more expensive than'), 'more expensive that');
+ok(W('This car is more cheap.').includes('cheaper'), 'more cheap');
+ok(W('It is more cheaper.').includes('cheaper'), 'more cheaper');
+ok(W('It is the most big city.').includes('the biggest'), 'the most big');
+ok(W('This is gooder.').includes('better'), 'gooder');
+ok(W('The goodest pizza.').includes('best'), 'goodest');
+ok(W('This hotel is expensiver.').includes('more expensive'), 'expensiver');
+ok(W('I enjoy to cook.').includes('enjoy cooking'), 'enjoy to');
+ok(W("I don't mind to wait.").includes('mind waiting'), 'mind to');
+ok(W("I'd like go to Paris.").includes("'d like to go"), "I'd like go");
+ok(W('I would like have a coffee.').includes('would like to have'), 'would like have');
+ok(W('You should to rest.').includes('should rest'), 'should to');
+ok(W('You must to go.').includes('must go'), 'must to');
+ok(W('She shoulds rest.').includes('She should'), 'shoulds');
+ok(W('She have to work.').some((f) => /has/.test(f)), 'she have to');
+ok(W('I have to work and she has to study.').length === 0, 'have to correcto');
+ok(W('I have five years of experience.').length === 0, 'years of experience no es edad');
+ok(W("What's she wearing?").length === 0, "what's she wearing");
+ok(
+  W(
+    "I'm going to visit my parents next week. I think it will rain. Madrid is bigger than Valencia, and it's the most expensive city in Spain. I love cooking and I enjoy reading. I'd like to go to Paris. You should rest. She has to work late because the deadline is tomorrow, so she won't come. Could you repeat that, please?",
+  ).length === 0,
+  'texto correcto del mes 4 sin errores',
+);
+
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {
   console.error(`${fails} fallos`);

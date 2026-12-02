@@ -37,7 +37,7 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 | | 12 · Pasado simple (+ repaso del mes) | ✅ 5 sesiones |
 | 4 · Conectar ideas y conversar | 13–16 | 🕓 en preparación |
 
-El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…) para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…) y para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…) y para el mes 3 (falta de am/is/are con -ing, verbos de estado, ortografía de -ing, incontables, much/many, some en negativas, was/were, «I born», pasados irregulares, ago y last…).
+El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…), para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…), para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…) y para el mes 3 (falta de am/is/are con -ing, verbos de estado, ortografía de -ing, incontables, much/many, some en negativas, was/were, «I born», pasados irregulares, ago y last…).
 
 ## Tecnologías
 

@@ -97,13 +97,12 @@ export function Placement({ go }: { go: Go }) {
           </div>
           <h1>Examen de nivel</h1>
           <p className="muted">
-            40 preguntas de gramática, vocabulario, lectura y comprensión auditiva, ordenadas de más fácil (A1) a más difícil (C2). Unos 15 minutos.
+            40 preguntas de gramática, vocabulario y lectura, ordenadas de más fácil (A1) a más difícil (C2). Unos 15 minutos.
           </p>
           <ul className="placement-rules">
             <li>Si no sabes una respuesta, pulsa «No lo sé»: adivinar solo hace el resultado menos fiable.</li>
             <li>Es normal no saber las últimas: están pensadas para niveles muy avanzados.</li>
             <li>No verás si aciertas hasta el final, como en un examen.</li>
-            {!speech && <li>No hay voz en inglés instalada: las preguntas de audio se mostrarán como texto.</li>}
           </ul>
           <div className="end-actions">
             <button className="btn" onClick={() => go({ name: 'home' })}>

@@ -11,6 +11,13 @@ const EXAM_CLOZE = 10;
 const EXAM_KINDS = new Set<Exercise['kind']>(['choice', 'write', 'dictation', 'order']);
 const isExercise = (s: StepWithVariants): s is Exercise & StepWithVariants => s.kind !== 'explain' && s.kind !== 'vocab';
 
+/**
+ * Preguntas que solo se pueden responder escuchando (dictados, deletreos y
+ * elegir tras oír un audio sin texto): fuera de los exámenes, porque la voz
+ * del sistema no siempre se entiende bien, sobre todo al deletrear.
+ */
+export const needsAudio = (e: Exercise) => e.kind === 'dictation' || (e.kind === 'choice' && !!e.audio && !!e.hideText);
+
 /** Generador con semilla: el mismo número da el mismo sorteo (útil para las pruebas). */
 export function seeded(seed: number) {
   let s = seed % 2147483647 || 1;
@@ -68,8 +75,8 @@ export function examQuestions(week: number, rnd: () => number): Exercise[] {
   for (const l of w?.lessons ?? [])
     for (const s of l.steps as StepWithVariants[]) {
       if (!isExercise(s) || !EXAM_KINDS.has(s.kind)) continue;
-      const versions = [s, ...(s.variants ?? [])] as Exercise[];
-      lessonEx.push(versions[Math.floor(rnd() * versions.length)]);
+      const versions = ([s, ...(s.variants ?? [])] as Exercise[]).filter((v) => !needsAudio(v));
+      if (versions.length) lessonEx.push(versions[Math.floor(rnd() * versions.length)]);
     }
   const cloze = shuffled(clozeByWeek(week), rnd).map(clozeAsWrite);
   const lessons = shuffled(lessonEx, rnd);

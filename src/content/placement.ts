@@ -39,7 +39,7 @@ export const PLACEMENT: PlacementQuestion[] = [
   q('a1-4', 'A1', 'Gramática', 'I ___ coffee every morning.', ['drink', 'drinks', 'drinking', 'am drink'], 'Presente simple con «I»: el verbo sin -s.'),
   q('a1-5', 'A1', 'Gramática', '___ you like pizza?', ['Do', 'Does', 'Are', 'Is'], 'Las preguntas en presente con «you» empiezan por «Do».'),
   q('a1-6', 'A1', 'Vocabulario', 'The opposite of «big» is…', ['small', 'tall', 'long', 'old'], '«Big» (grande) ↔ «small» (pequeño).'),
-  q('a1-7', 'A1', 'Comprensión auditiva', '¿Qué hora es?', ['7:30', '7:15', '6:30', '7:45'], '«Half past seven» = las siete y media.', { audio: "What time is it? It's half past seven." }),
+  q('a1-7', 'A1', 'Vocabulario', 'Monday, Tuesday, ___, Thursday.', ['Wednesday', 'Friday', 'Sunday', 'Saturday'], 'Los días de la semana: Monday, Tuesday, Wednesday, Thursday, Friday…'),
 
   // ---------- A2 ----------
   q('a2-1', 'A2', 'Gramática', 'Yesterday we ___ to the beach.', ['went', 'go', 'goed', 'have gone'], '«Go» es irregular: su pasado es «went». Con «yesterday» se usa el pasado simple.'),
@@ -59,8 +59,8 @@ export const PLACEMENT: PlacementQuestion[] = [
   q('b1-4', 'B1', 'Gramática', "That's the man ___ car was stolen.", ['whose', 'who', 'which', 'whom'], '«Whose» = cuyo: el coche del hombre.'),
   q('b1-5', 'B1', 'Gramática', "I'm not used to ___ up so early.", ['getting', 'get', 'got', 'have got'], '«Be used to» (estar acostumbrado a) va seguido de -ing.'),
   q('b1-6', 'B1', 'Gramática', 'Could you tell me where ___?', ['the station is', 'is the station', 'the station', 'does the station be'], 'En una pregunta indirecta, el orden es el de una afirmación: where the station is.'),
-  q('b1-7', 'B1', 'Comprensión auditiva', '¿Por qué llega tarde?', ['El tren se retrasó y perdió el enlace.', 'Se quedó dormido.', 'Había mucho tráfico.', 'Se equivocó de tren.'], '«Delayed» = con retraso; «missed my connection» = perdí el enlace.', {
-    audio: 'Sorry I am late. The train was delayed, so I missed my connection.',
+  q('b1-7', 'B1', 'Lectura', 'Why is the speaker late?', ['The train was late and they missed the next one.', 'They overslept.', 'There was a lot of traffic.', 'They took the wrong train.'], '«Delayed» = con retraso; «missed my connection» = perdí el enlace.', {
+    text: "Sorry I'm late. The train was delayed, so I missed my connection.",
   }),
 
   // ---------- B2 ----------
@@ -70,8 +70,8 @@ export const PLACEMENT: PlacementQuestion[] = [
   q('b2-4', 'B2', 'Gramática', 'I wish I ___ more time to travel.', ['had', 'have', 'would have', 'am having'], 'Deseo sobre el presente: wish + pasado.'),
   q('b2-5', 'B2', 'Gramática', '___ the bad weather, the match went ahead.', ['Despite', 'Although', 'However', 'Even'], '«Despite» + sustantivo; «although» necesita una frase con verbo.'),
   q('b2-6', 'B2', 'Vocabulario', 'The company had to ___ 200 workers because of the crisis.', ['lay off', 'put off', 'take off', 'set off'], '«Lay off» = despedir por falta de trabajo. «Put off» = aplazar.'),
-  q('b2-7', 'B2', 'Comprensión auditiva', '¿Por qué no llamó?', ['Se quedó sin batería.', 'No tenía el número.', 'Se le olvidó.', 'Estaba en una reunión.'], '«My phone died» = se me apagó el móvil (sin batería). «I’d have called» = te habría llamado.', {
-    audio: "I'd have called you last night, but my phone died.",
+  q('b2-7', 'B2', 'Lectura', "Why didn't the speaker call?", ['Their phone battery ran out.', "They didn't have the number.", 'They forgot.', 'They were in a meeting.'], '«My phone died» = se me apagó el móvil (sin batería). «I’d have called» = te habría llamado.', {
+    text: "I'd have called you last night, but my phone died.",
   }),
 
   // ---------- C1 ----------

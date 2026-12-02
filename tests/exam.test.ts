@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CLOZE, clozeByWeek, clozeSolution } from '../src/content/cloze';
 import { WEEKS } from '../src/content/curriculum';
 import { checkAnswer } from '../src/lib/answer';
-import { clozeAsWrite, clozePractice, EXAM_SIZE, examGrade, examQuestions, gradeLabel, seeded, startedWeeks } from '../src/lib/exam';
+import { clozeAsWrite, clozePractice, EXAM_SIZE, examGrade, examQuestions, gradeLabel, needsAudio, seeded, startedWeeks } from '../src/lib/exam';
 import { exerciseVersions } from '../src/lib/progress';
 import { freshState, withDefaults } from '../src/lib/store';
 import type { AppState } from '../src/types';
@@ -75,6 +75,8 @@ describe('examen de cada semana', () => {
       expect(qs.filter((q) => q.id.startsWith('cz-')).length).toBeGreaterThanOrEqual(10);
       expect(qs.some((q) => !q.id.startsWith('cz-'))).toBe(true);
       expect(qs.every((q) => q.kind !== 'speak' && q.kind !== 'match')).toBe(true);
+      // Sin dictados, deletreos ni preguntas que solo se responden escuchando.
+      expect(qs.filter(needsAudio).map((q) => q.id)).toEqual([]);
     }
   });
 

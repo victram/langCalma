@@ -31,6 +31,10 @@ describe('examen de nivel: preguntas', () => {
     expect(problems).toEqual([]);
   });
 
+  it('no hay preguntas de audio (la voz del sistema no siempre se entiende)', () => {
+    expect(PLACEMENT.filter((q) => q.audio || q.skill === 'Comprensión auditiva').map((q) => q.id)).toEqual([]);
+  });
+
   it('cada nivel tiene descripción', () => {
     for (const l of [...LEVELS, 'pre' as const]) expect(LEVEL_INFO[l].can.length).toBeGreaterThan(20);
   });

@@ -136,6 +136,28 @@ ok(W('She has long hairs.').includes('long hair'), 'hair incontable');
 ok(W('She has the eyes blue.').includes('has blue eyes'), 'has the eyes blue');
 ok(W('I have a red car and two small dogs. My sister has long hair.').length === 0, 'descripción correcta sin errores');
 
+// mes 2
+ok(W('Do she work here?').includes('Does she'), 'Do she → Does she');
+ok(W('I need to do it now.').length === 0, '«to do it» no es error');
+ok(W("She doesn't works on Mondays.").includes("doesn't work"), "doesn't + -s");
+ok(W('Does your sister lives in London?').includes('Does your sister live'), 'does + sujeto largo + -s');
+ok(W('Are you work here?').includes('Do you work'), 'Are you work');
+ok(W('I am work in Madrid.').includes('I work'), 'I am work');
+ok(W('She is work in a bank.').includes('She works'), 'she is work');
+ok(W('There is two banks.').includes('There are two'), 'there is + plural');
+ok(W('There are a park.').includes('There is a'), 'there are + singular');
+ok(W('There are a lot of shops.').length === 0, 'there are a lot of es correcto');
+ok(W('She can to swim.').includes('can swim'), 'can to');
+ok(W('He cans dance.').includes('He can'), 'cans');
+ok(W('I study on the morning.').includes('in the morning'), 'on the morning');
+ok(W("The meeting is in 9 o'clock.").includes("at 9 o'clock"), 'in + hora');
+ok(W('I go always to the gym.').includes('I always go'), 'posición de always');
+ok(W("I'm always tired.").length === 0, 'always tras to be es correcto');
+ok(
+  W("I usually get up at seven. She doesn't drive. Do you work from home? There are two parks near my house and there's a bank. I can swim. What does she do?").length === 0,
+  'texto correcto del mes 2 sin errores',
+);
+
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {
   console.error(`${fails} fallos`);

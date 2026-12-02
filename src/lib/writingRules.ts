@@ -205,6 +205,87 @@ const RULES: Rule[] = [
     why: 'La negativa de «can» es «can’t» (cannot), sin «don’t».',
   },
   {
+    id: 'do-he',
+    tag: 'preguntas-do',
+    // Solo al principio de pregunta (o tras what/where/how…): «to do it» es correcto.
+    re: /(?<=^|[.!?]\s+|\b(?:what|where|when|why|how|who|often|time)\s)(do) (he|she|it)\b/gim,
+    fix: (m) => `does ${m[2]}`,
+    why: 'Con he / she / it la pregunta se hace con «does»: Does she work?',
+  },
+  {
+    id: 'does-verb-s',
+    tag: 'do-does',
+    re: /\b(does|doesn't|does not) ((?:[a-z]+ ){0,2}?)(works|lives|likes|wants|needs|goes|has|speaks|drinks|eats|drives|studies|plays|reads|watches|uses|knows|understands|starts|finishes|means|cooks)\b/gi,
+    fix: (m) => `${m[1]} ${m[2]}${baseFromThird(m[3])}`,
+    why: 'Después de «does / doesn’t» el verbo va sin -s: she doesn’t work, does he live…? La -s ya la lleva «does».',
+  },
+  {
+    id: 'are-you-verb',
+    tag: 'to-be-vs-do',
+    re: /\b(are|is) (you|they|we|he|she) (work|live|like|want|need|study|speak|drink|eat|have|know|understand|use|drive)\b/gi,
+    fix: (m) => `${m[1].toLowerCase() === 'is' ? 'does' : 'do'} ${m[2]} ${m[3]}`,
+    why: 'Con un verbo de acción la pregunta se hace con «do / does», no con «are / is»: Do you work here?',
+  },
+  {
+    id: 'am-verb',
+    tag: 'presente-simple',
+    re: /\b(I am|I'm|you are|you're|we are|we're|they are|they're|he is|she is) (work|live|want|need|study|eat|drink|go|speak|know|understand|use|drive)\b/gi,
+    fix: (m) => {
+      const s = m[1].split(/[ ']/)[0];
+      return /^(he|she)$/i.test(s) ? `${s} ${thirdPerson(m[2])}` : `${subj(s)} ${m[2]}`;
+    },
+    why: 'Para hábitos y rutinas no se pone «am / are / is» delante del verbo: I work, she lives.',
+  },
+  {
+    id: 'there-is-plural',
+    tag: 'there-is',
+    re: /\bthere is (two|three|four|five|six|seven|eight|nine|ten|many|\d+)\b/gi,
+    fix: (m) => `there are ${m[1]}`,
+    why: 'Con varias cosas se usa «there are»: there are two banks.',
+  },
+  {
+    id: 'there-are-singular',
+    tag: 'there-is',
+    re: /\bthere are (a|an|one)\b(?! lot\b)/gi,
+    fix: (m) => `there is ${m[1]}`,
+    why: 'Con una sola cosa se usa «there is»: there is a park.',
+  },
+  {
+    id: 'can-to',
+    tag: 'can',
+    re: /\b(can|can't|cannot) to (\w+)/gi,
+    fix: (m) => `${m[1]} ${m[2]}`,
+    why: 'Después de «can» el verbo va sin «to»: I can swim.',
+  },
+  {
+    id: 'cans',
+    tag: 'can',
+    re: /\b(he|she|it) cans\b/gi,
+    fix: (m) => `${m[1]} can`,
+    why: '«can» no cambia nunca: she can, he can.',
+  },
+  {
+    id: 'part-of-day',
+    tag: 'preposiciones-tiempo',
+    re: /\b(on|at) the (morning|afternoon|evening)\b/gi,
+    fix: (m) => `in the ${m[2]}`,
+    why: 'Con las partes del día se usa «in the»: in the morning. (Pero: at night.)',
+  },
+  {
+    id: 'in-hour',
+    tag: 'la-hora',
+    re: /\b(in|on) ((?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) o'clock|\d{1,2}:\d\d|half past \w+|quarter (?:past|to) \w+)/gi,
+    fix: (m) => `at ${m[2]}`,
+    why: 'Con las horas se usa «at»: at nine o’clock, at half past two.',
+  },
+  {
+    id: 'freq-position',
+    tag: 'frecuencia',
+    re: /\b(I|you|we|they|he|she) (work|works|go|goes|get|gets|drink|drinks|eat|eats|study|studies|cook|cooks|read|reads|play|plays|use|uses|drive|drives|watch|watches|start|starts|finish|finishes) (always|usually|sometimes|never|often)\b/gi,
+    fix: (m) => `${subj(m[1])} ${m[3]} ${m[2]}`,
+    why: 'Los adverbios de frecuencia van delante del verbo: I always go… (pero detrás de to be: I’m always tired).',
+  },
+  {
     id: 'more-er',
     tag: 'comparativos',
     re: /\bmore (big|small|cheap|easy|fast|old|young|tall|short|good|bad|better|bigger|cheaper|easier)\b/gi,
@@ -223,6 +304,12 @@ function beFor(subject: string) {
 function thirdPerson(v: string) {
   const map: Record<string, string> = { go: 'goes', do: 'does', have: 'has', study: 'studies' };
   return map[v.toLowerCase()] ?? v + 's';
+}
+
+function baseFromThird(v: string) {
+  const s = v.toLowerCase();
+  const map: Record<string, string> = { goes: 'go', has: 'have', studies: 'study', watches: 'watch', finishes: 'finish' };
+  return map[s] ?? s.slice(0, -1);
 }
 
 function baseForm(v: string) {

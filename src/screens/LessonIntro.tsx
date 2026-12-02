@@ -26,7 +26,7 @@ export function LessonIntro({ lessonId, go }: { lessonId: string; go: Go }) {
   return (
     <div className="page">
       <div className="crumbs">
-        <button className="icon-btn square" onClick={() => go({ name: 'temario', week: lesson.week })}>
+        <button className="icon-btn square" onClick={() => go({ name: 'temario', week: lesson.week })} aria-label="Volver al temario" title="Volver al temario">
           <IBack />
         </button>
         <span className="muted">Temario</span>

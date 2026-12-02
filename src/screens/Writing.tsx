@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Speaker } from '../components/Audio';
 import { IRedo } from '../components/Icons';
 import { ALL_WRITING, PASS_SCORE, WEEKS } from '../content/curriculum';
@@ -19,7 +19,10 @@ export function Writing() {
   const [current, setCurrent] = useState(0);
   const [showModel, setShowModel] = useState(false);
   const [checks, setChecks] = useState<boolean[]>([]);
-  const started = useMemo(() => Date.now(), [idx]);
+  const started = useRef(0);
+  useEffect(() => {
+    started.current = Date.now();
+  }, [idx]);
 
   const correct = () => {
     const found = checkWriting(text);
@@ -37,7 +40,7 @@ export function Writing() {
           explain: i.why,
         });
       d.writings.push({ promptId: prompt.id, text, at: new Date().toISOString(), issues: found.length });
-      addActivity(d, { seconds: Math.min(20 * 60, Math.round((Date.now() - started) / 1000)) });
+      addActivity(d, { seconds: Math.min(20 * 60, Math.round((Date.now() - started.current) / 1000)) });
     });
   };
 
@@ -85,7 +88,15 @@ export function Writing() {
           </div>
           <div className="card editor">
             {issues ? (
-              <div className="marked" onClick={() => setIssues(null)} title="Pulsa para editar">
+              <div
+                className="marked"
+                role="button"
+                tabIndex={0}
+                onClick={() => setIssues(null)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setIssues(null))}
+                title="Pulsa para editar"
+                aria-label="Texto corregido. Pulsa para volver a editarlo"
+              >
                 {renderMarked(text, issues, current)}
               </div>
             ) : (

@@ -6,7 +6,8 @@ import { tagLabel } from '../content/tags';
 import { useStore } from '../lib/store';
 import { fmtMin, sessionSummary, type SessionResult } from '../lib/summary';
 
-export function SessionEnd({ result, isReview, go }: { result: SessionResult; isReview: boolean; go: Go }) {
+export function SessionEnd({ result, isReview, practice, go }: { result: SessionResult; isReview: boolean; practice?: 'dictation' | 'daily'; go: Go }) {
+  const isDictation = practice === 'dictation';
   const { state } = useStore();
   const pct = Math.round(result.score * 100);
   const passed = result.score >= PASS_SCORE;
@@ -29,17 +30,28 @@ export function SessionEnd({ result, isReview, go }: { result: SessionResult; is
       <div className="player">
         <div className="end">
           <div className={'end-score ' + (passed ? 'ok' : 'mid')}>{pct}%</div>
-          <h1>Repaso terminado</h1>
+          <h1>{isDictation ? 'Dictado terminado' : practice === 'daily' ? 'Repaso diario terminado' : 'Repaso terminado'}</h1>
           <p className="muted">
-            {result.correct} de {result.total} acertados. Cada error que aciertes 3 veces seguidas pasa a «Superados».
+            {result.correct} de {result.total} acertados.{' '}
+            {isDictation
+              ? 'Las frases que hayas fallado volverán en «Mis errores».'
+              : practice === 'daily'
+                ? 'Lo que has acertado volverá dentro de unos días, cada vez más espaciado; lo que has fallado pasa a «Mis errores».'
+                : 'Cada error que aciertes 3 veces seguidas pasa a «Superados».'}
           </p>
           <div className="end-actions">
             <button className="btn" onClick={() => go({ name: 'home' })}>
               Inicio
             </button>
-            <button className="btn primary" onClick={() => go({ name: 'errors' })}>
-              Ver mis errores
-            </button>
+            {isDictation ? (
+              <button className="btn primary" onClick={() => go({ name: 'player', mode: 'dictation' })}>
+                Otro dictado
+              </button>
+            ) : (
+              <button className="btn primary" onClick={() => go({ name: 'errors' })}>
+                Ver mis errores
+              </button>
+            )}
           </div>
         </div>
       </div>

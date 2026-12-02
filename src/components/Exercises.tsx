@@ -1,7 +1,7 @@
 // Vistas de cada tipo de paso. Ninguna muestra la solución antes de que el
 // alumno responda: la explicación llega siempre DESPUÉS, en la barra inferior.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { checkAnswer, normalize } from '../lib/answer';
+import { checkAnswer, normalize, wordDiff, type DiffWord } from '../lib/answer';
 import { personalize } from '../lib/progress';
 import { speak } from '../lib/speech';
 import { useStore } from '../lib/store';
@@ -106,7 +106,7 @@ export function ExplainView({ step }: { step: ExplainStep }) {
             <div className="example" key={i}>
               <Speaker text={e.en} size="sm" />
               <div>
-                <div className="ex-en">{e.en}</div>
+                <div className="ex-en" lang="en">{e.en}</div>
                 <div className="ex-es">
                   {e.es}
                   {showPron && e.pron && <span className="pron"> · [{e.pron}]</span>}
@@ -137,14 +137,14 @@ export function VocabView({ step }: { step: VocabStep }) {
         {step.words.map((w) => (
           <div className="vocab" key={w.word}>
             <div className="vocab-head">
-              <span className="vocab-word">{w.word}</span>
+              <span className="vocab-word" lang="en">{w.word}</span>
               <span className="muted">{w.es}</span>
               {state.settings.showPron && w.pron && <span className="pron">[{w.pron}]</span>}
             </div>
             <div className="vocab-phrase">
               <Speaker text={w.phrase} size="sm" />
               <div>
-                <div className="ex-en">{w.phrase}</div>
+                <div className="ex-en" lang="en">{w.phrase}</div>
                 <div className="ex-es">{w.phraseEs}</div>
               </div>
             </div>
@@ -192,7 +192,7 @@ export function ChoiceView({ ex, outcome, onDone }: ExProps<ChoiceExercise>) {
         <div className="listen-row">
           <Speaker text={ex.audio} size="lg" autoPlay />
           {ex.hideText && !outcome && <span className="muted">Pulsa para escuchar otra vez (la tortuga, más despacio)</span>}
-          {ex.hideText && outcome && <span className="ex-en big">«{ex.audio}»</span>}
+          {ex.hideText && outcome && <span className="ex-en big" lang="en">«{ex.audio}»</span>}
         </div>
       )}
       <h1 className="ex-prompt">
@@ -250,6 +250,7 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
           }
         : null,
     );
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- onDone y bindSubmit cambian en cada render del reproductor; incluirlos crearía un bucle
   }, [value, outcome]);
 
   return (
@@ -276,8 +277,36 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
           if (e.key === 'Enter' && !e.shiftKey) e.preventDefault();
         }}
       />
+      {outcome && isDictation && normalize(outcome.given) !== normalize(outcome.expected) && <DictationDiff given={outcome.given} expected={outcome.expected} />}
       {outcome && isDictation && (ex as DictationExercise).es && <p className="muted">Traducción: {(ex as DictationExercise).es}</p>}
       <p className="hint-keys">Enter para comprobar · no importan mayúsculas ni puntos · I’m = I am</p>
+    </div>
+  );
+}
+
+const DIFF_SR: Record<DiffWord['status'], string> = { ok: '', typo: ' (con errata)', missing: ' (falta)', extra: ' (sobra)' };
+
+/** Dictado corregido palabra a palabra: bien, con errata, falta o sobra. */
+function DictationDiff({ given, expected }: { given: string; expected: string }) {
+  const diff = wordDiff(given, expected);
+  const ok = diff.filter((d) => d.status === 'ok' || d.status === 'typo').length;
+  const total = diff.filter((d) => d.status !== 'extra').length;
+  return (
+    <div className="dict-diff">
+      <div className="label">
+        Palabra a palabra · {ok} de {total} bien
+      </div>
+      <p lang="en">
+        {diff.map((d, i) => (
+          <span key={i} className={'dw ' + d.status}>
+            {d.word}
+            <span className="sr-only">{DIFF_SR[d.status]}</span>
+          </span>
+        ))}
+      </p>
+      <div className="dict-legend muted small" aria-hidden="true">
+        <span className="dw typo">errata</span> <span className="dw missing">falta</span> <span className="dw extra">sobra</span>
+      </div>
     </div>
   );
 }
@@ -285,7 +314,7 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
 // ---------- Ordenar palabras ----------
 
 export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExercise>) {
-  const pool = useMemo(() => shuffle(ex.tiles.map((t, i) => ({ t, i })), seedOf(ex.id + ex.prompt)), [ex.id, ex.prompt]);
+  const pool = useMemo(() => shuffle(ex.tiles.map((t, i) => ({ t, i })), seedOf(ex.id + ex.prompt)), [ex.id, ex.prompt, ex.tiles]);
   const [chosen, setChosen] = useState<number[]>([]);
   const sentence = chosen.map((i) => ex.tiles[i]).join(' ');
 
@@ -298,6 +327,7 @@ export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExer
           }
         : null,
     );
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- onDone y bindSubmit cambian en cada render del reproductor; incluirlos crearía un bucle
   }, [chosen, outcome]);
 
   return (
@@ -327,7 +357,7 @@ export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExer
 // ---------- Emparejar ----------
 
 export function MatchView({ ex, outcome, onDone }: ExProps<MatchExercise>) {
-  const right = useMemo(() => shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })), seedOf(ex.id)), [ex.id]);
+  const right = useMemo(() => shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })), seedOf(ex.id)), [ex.id, ex.pairs]);
   const [selLeft, setSelLeft] = useState<number | null>(null);
   const [done, setDone] = useState<number[]>([]);
   const [wrongFlash, setWrongFlash] = useState<number | null>(null);
@@ -421,7 +451,7 @@ export function SpeakView({ ex, onDone, outcome }: ExProps<SpeakExercise>) {
         <div className="listen-row">
           <Speaker text={text} size="lg" autoPlay={!ex.free} />
           <div>
-            <div className={'ex-en big' + (ex.free ? ' model' : '')}>{text}</div>
+            <div className={'ex-en big' + (ex.free ? ' model' : '')} lang="en">{text}</div>
             <div className="ex-es">{es}</div>
             {state.settings.showPron && ex.pron && <div className="pron">[{ex.pron}] · aproximado</div>}
           </div>

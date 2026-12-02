@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { Speaker } from '../components/Audio';
-import { IArrow, IBook, IPen, IRedo, ITimer } from '../components/Icons';
+import { IArrow, IHeadphones, IPen, IRedo, ITimer } from '../components/Icons';
+import { dictationPool } from '../lib/dictation';
+import { DAILY_SIZE, dueReviews } from '../lib/review';
 import { WeekChart } from '../components/WeekChart';
 import { ALL_LESSONS, lessonLabel, MONTHS, PASS_SCORE, WEEKS } from '../content/curriculum';
 import { checkAnswer } from '../lib/answer';
 import { currentWeekActivity, lessonStatus, weekProgress } from '../lib/progress';
-import { pendingMistakes, today, useStore } from '../lib/store';
+import { dueMistakes, pendingMistakes, today, useStore } from '../lib/store';
+import { dueWords } from '../lib/wordgame';
 import { nextLesson } from '../lib/summary';
 import type { WriteExercise } from '../types';
 
@@ -19,6 +23,13 @@ export function Home({ go }: { go: Go }) {
   const { state } = useStore();
   const next = nextLesson(state);
   const pending = pendingMistakes(state).length;
+  const dueErr = dueMistakes(state).length;
+  const dictations = dictationPool(state).length;
+  const dueDaily = dueReviews(state).length;
+  const lastPlacement = state.placements.at(-1);
+  const level = lastPlacement ? lastPlacement.level : undefined;
+  const dailyNow = Math.min(DAILY_SIZE, dueDaily);
+  const dueW = dueWords(state).length;
   const week = currentWeekActivity(state);
   const daysThisWeek = week.filter((d) => d.sessions > 0).length;
   const todayMin = Math.round((state.activity[today()]?.seconds ?? 0) / 60);
@@ -36,6 +47,11 @@ export function Home({ go }: { go: Go }) {
           <h1 className="h1">{state.name}</h1>
         </div>
         <div className="row gap">
+          {level !== undefined && (
+            <button className="chip level-chip" onClick={() => go({ name: 'placement' })} title="Repetir el examen de nivel">
+              Nivel <strong>{level ?? 'Pre-A1'}</strong>
+            </button>
+          )}
           <div className="chip">📅 {daysThisWeek} / 5 días</div>
           <div className="goal-chip">
             <div className="row between">
@@ -44,9 +60,7 @@ export function Home({ go }: { go: Go }) {
                 {todayMin} / {goal} min
               </strong>
             </div>
-            <div className="bar">
-              <div style={{ width: `${Math.min(100, (todayMin / goal) * 100)}%` }} />
-            </div>
+            <Bar value={todayMin / goal} label="Minutos de hoy respecto a tu objetivo" />
           </div>
         </div>
       </div>
@@ -79,28 +93,61 @@ export function Home({ go }: { go: Go }) {
             </section>
           )}
 
+          {!lastPlacement && (
+            <section className="card daily-card">
+              <span className="q-icon">🎯</span>
+              <div className="col tight grow">
+                <strong>¿Qué nivel de inglés tienes?</strong>
+                <span className="muted small">Examen de nivel de A1 a C2 · 40 preguntas · unos 15 minutos</span>
+              </div>
+              <button className="btn primary" onClick={() => go({ name: 'placement' })}>
+                Hacer el examen
+              </button>
+            </section>
+          )}
+
+          {dailyNow > 0 && (
+            <section className="card daily-card">
+              <span className="q-icon">
+                <IRedo />
+              </span>
+              <div className="col tight grow">
+                <strong>Repaso diario</strong>
+                <span className="muted small">
+                  {dailyNow} ejercicios de sesiones que ya superaste · ~{Math.max(2, Math.round(dailyNow * 0.5))} min
+                  {dueDaily > dailyNow ? ` · quedan ${dueDaily - dailyNow} para otro día` : ''}
+                </span>
+              </div>
+              <button className="btn primary" onClick={() => go({ name: 'player', mode: 'daily' })}>
+                Repasar
+              </button>
+            </section>
+          )}
+
           <h3 className="section-title">Práctica rápida</h3>
           <div className="quick">
-            <button className="card quick-card" onClick={() => go({ name: 'temario' })}>
+            <button className="card quick-card" onClick={() => go({ name: 'player', mode: 'dictation' })}>
               <span className="q-icon">
-                <IBook />
+                <IHeadphones />
               </span>
-              <strong>Temario</strong>
-              <span className="muted small">16 semanas · repite cualquier sesión superada</span>
+              <strong>Dictado</strong>
+              <span className="muted small">{dictations ? `Escucha y escribe · ${dictations} frases de tus sesiones` : 'Se abre al hacer tu primera sesión'}</span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'game' })}>
               <span className="q-icon">
                 <ITimer />
               </span>
               <strong>Contrarreloj</strong>
-              <span className="muted small">{state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}</span>
+              <span className="muted small">
+                {dueW ? `${dueW} palabras para repasar hoy` : state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}
+              </span>
             </button>
-            <button className="card quick-card" onClick={() => go({ name: 'writing' })}>
+            <button className="card quick-card" onClick={() => go({ name: 'cloze' })}>
               <span className="q-icon">
                 <IPen />
               </span>
-              <strong>Escribir</strong>
-              <span className="muted small">Consignas con corrección al momento</span>
+              <strong>Completar frases</strong>
+              <span className="muted small">5, 8 o 10 frases distintas cada vez</span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'errors' })}>
               <span className="q-icon">
@@ -108,7 +155,9 @@ export function Home({ go }: { go: Go }) {
               </span>
               {pending > 0 && <span className="badge-count abs">{pending}</span>}
               <strong>Mis errores</strong>
-              <span className="muted small">{pending ? `${pending} errores pendientes de repaso` : 'Sin errores pendientes'}</span>
+              <span className="muted small">
+                {dueErr ? `${dueErr} para repasar hoy` : pending ? `${pending} pendientes · hoy no toca ninguno` : 'Sin errores pendientes'}
+              </span>
             </button>
           </div>
 
@@ -124,9 +173,7 @@ export function Home({ go }: { go: Go }) {
                 <button key={w.number} className={'route-step' + (isCurrent ? ' current' : '') + (locked ? ' locked' : '')} onClick={() => go({ name: 'temario', week: w.number })}>
                   <span className="muted small">Semana {w.number}</span>
                   <strong>{w.title}</strong>
-                  <div className={'bar' + (p >= 1 ? ' green' : '')}>
-                    <div style={{ width: `${p * 100}%` }} />
-                  </div>
+                  <Bar value={p} tone={p >= 1 ? 'green' : undefined} label={`Progreso de la semana ${w.number}`} />
                   <span className={'small ' + (p >= 1 ? 'green-text' : locked ? 'muted' : 'accent')}>
                     {p >= 1 ? 'Completada' : !w.lessons.length ? 'En preparación' : locked ? 'Bloqueada' : `${Math.round(p * 5)}/5 sesiones${isCurrent ? ' · ahora' : ''}`}
                   </span>
@@ -161,7 +208,7 @@ function PhraseOfDay() {
     const src = passed.length ? passed : ALL_LESSONS.slice(0, 1);
     return src.flatMap((l) => l.steps.filter((s): s is WriteExercise => s.kind === 'write'));
   }, [state.lessons]);
-  const dayNum = Math.floor(Date.now() / 86400000);
+  const [dayNum] = useState(() => Math.floor(Date.now() / 86400000));
   const ex = pool[dayNum % Math.max(1, pool.length)];
   const [value, setValue] = useState('');
   const [result, setResult] = useState<null | { ok: boolean; text: string }>(null);
@@ -190,7 +237,7 @@ function PhraseOfDay() {
           onKeyDown={(e) => e.key === 'Enter' && check()}
           placeholder="Escribe tu respuesta…"
         />
-        <button className="icon-btn soft" onClick={check} title="Comprobar">
+        <button className="icon-btn soft" onClick={check} title="Comprobar" aria-label="Comprobar la traducción">
           <IArrow />
         </button>
       </div>

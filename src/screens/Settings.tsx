@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IX } from '../components/Icons';
+import { Modal } from '../components/Modal';
 import { englishVoices, onVoicesChanged, speak } from '../lib/speech';
 import { freshState, useStore } from '../lib/store';
 
@@ -19,9 +20,9 @@ export function VoicePicker() {
   }
   return (
     <div className="field">
-      <label>Voz en inglés</label>
+      <label htmlFor="voice">Voz en inglés</label>
       <div className="row gap">
-        <select value={state.settings.voiceURI ?? ''} onChange={(e) => update((d) => void (d.settings.voiceURI = e.target.value || undefined))}>
+        <select id="voice" value={state.settings.voiceURI ?? ''} onChange={(e) => update((d) => void (d.settings.voiceURI = e.target.value || undefined))}>
           <option value="">Automática</option>
           {voices.map((v) => (
             <option key={v.voiceURI} value={v.voiceURI}>
@@ -46,22 +47,22 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div className="modal-back" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Modal label="Ajustes" onClose={onClose}>
         <div className="row between">
           <h2>Ajustes</h2>
-          <button className="icon-btn ghost" onClick={onClose}>
+          <button className="icon-btn ghost" onClick={onClose} aria-label="Cerrar ajustes">
             <IX />
           </button>
         </div>
         <div className="field">
-          <label>Tu nombre</label>
-          <input value={state.name} onChange={(e) => e.target.value.trim() && update((d) => void (d.name = e.target.value))} />
+          <label htmlFor="set-name">Tu nombre</label>
+          <input id="set-name" value={state.name} onChange={(e) => e.target.value.trim() && update((d) => void (d.name = e.target.value))} />
         </div>
         <VoicePicker />
         <div className="field">
-          <label>Velocidad de la voz: {state.settings.rate.toFixed(2)}×</label>
+          <label htmlFor="set-rate">Velocidad de la voz: {state.settings.rate.toFixed(2)}×</label>
           <input
+            id="set-rate"
             type="range"
             min={0.6}
             max={1.2}
@@ -71,8 +72,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div className="field">
-          <label>Minutos al día</label>
+          <label htmlFor="set-minutes">Minutos al día</label>
           <input
+            id="set-minutes"
             type="number"
             min={10}
             max={120}
@@ -85,7 +87,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           Mostrar pronunciación aproximada en español (orientativa)
         </label>
         <div className="field">
-          <label>Tus datos</label>
+          <h3 className="field-title">Tus datos</h3>
           <p className="muted small">Todo se guarda solo en este ordenador{path ? `: ${path}` : ''}. No se envía nada a internet.</p>
           {!confirmReset ? (
             <button className="btn danger small" onClick={() => setConfirmReset(true)}>
@@ -111,7 +113,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

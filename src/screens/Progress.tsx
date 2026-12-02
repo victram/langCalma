@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { IBook, IChart, ICopy, IFlame, ISave } from '../components/Icons';
 import { WeekChart } from '../components/WeekChart';
@@ -22,6 +23,8 @@ export function Progress({ go }: { go: Go }) {
   const total = days.reduce((a, d) => a + d.minutes, 0);
   const next = nextLesson(state);
   const summary = courseSummary(state);
+  const lastPlacement = state.placements.at(-1);
+  const prevPlacement = state.placements.at(-2);
   const visibleWeeks = WEEKS.filter((w) => w.lessons.length || w.number <= (next?.week ?? 16) + 1).slice(0, 6);
 
   const copy = async () => {
@@ -45,6 +48,35 @@ export function Progress({ go }: { go: Go }) {
             28 días
           </button>
         </div>
+      </div>
+
+      <div className="card level-card">
+        {lastPlacement ? (
+          <>
+            <div className="level-badge sm">{lastPlacement.level ?? 'Pre-A1'}</div>
+            <div className="col tight grow">
+              <strong>Tu nivel: {lastPlacement.level ?? 'principiante (por debajo de A1)'}</strong>
+              <span className="muted small">
+                Examen de nivel del {new Date(lastPlacement.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })} · {lastPlacement.correct}/{lastPlacement.total} aciertos
+                {prevPlacement && prevPlacement.level !== lastPlacement.level ? ` · antes: ${prevPlacement.level ?? 'Pre-A1'}` : ''}
+              </span>
+            </div>
+            <button className="btn" onClick={() => go({ name: 'placement' })}>
+              Repetir examen
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="q-icon">🎯</span>
+            <div className="col tight grow">
+              <strong>Todavía no sabes tu nivel</strong>
+              <span className="muted small">Examen de A1 a C2 · 40 preguntas · unos 15 minutos</span>
+            </div>
+            <button className="btn primary" onClick={() => go({ name: 'placement' })}>
+              Hacer el examen
+            </button>
+          </>
+        )}
       </div>
 
       <div className="stats">
@@ -108,9 +140,7 @@ export function Progress({ go }: { go: Go }) {
                       {p >= 1 ? 'Dominado' : !w.lessons.length ? 'En preparación' : locked ? 'Bloqueado' : `${Math.round(p * 100)} %`}
                     </span>
                   </div>
-                  <div className={'bar' + (p >= 1 ? ' green' : '')}>
-                    <div style={{ width: `${p * 100}%` }} />
-                  </div>
+                  <Bar value={p} tone={p >= 1 ? 'green' : undefined} label={`Progreso de la semana ${w.number}`} />
                 </div>
               );
             })}
@@ -165,7 +195,7 @@ export function Progress({ go }: { go: Go }) {
                     </div>
                   </div>
                   <span className={'pill ' + (s.score >= PASS_SCORE ? 'green' : 'amber')}>{Math.round(s.score * 100)} %</span>
-                  <button className="icon-btn ghost" title="Copiar resumen de esta sesión" onClick={() => navigator.clipboard.writeText(s.summary).then(() => setMsg('Resumen de sesión copiado.'))}>
+                  <button className="icon-btn ghost" title="Copiar resumen de esta sesión" aria-label="Copiar resumen de esta sesión" onClick={() => navigator.clipboard.writeText(s.summary).then(() => setMsg('Resumen de sesión copiado.'))}>
                     <ICopy size={15} />
                   </button>
                 </div>

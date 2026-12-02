@@ -55,7 +55,7 @@ const d1: Lesson = {
         ],
       },
       examples: [
-        { en: 'I am Víctor.', es: 'Soy Víctor.', pron: 'ái am víctor' },
+        { en: 'I am Daniel.', es: 'Soy Daniel.', pron: 'ái am dániel' },
         { en: "I'm tired.", es: 'Estoy cansado.', pron: 'áim táierd' },
         { en: "You're my friend.", es: 'Eres mi amigo.', pron: 'iór mái frend' },
       ],
@@ -1063,7 +1063,7 @@ export const writing02: WritingPrompt[] = [
     week: 2,
     title: 'Tu ficha personal',
     task: 'Escribe 4 frases sobre ti: nombre, edad, de dónde eres y a qué te dedicas.',
-    model: "My name is Víctor. I'm 30 years old. I'm from Spain. I'm a developer.",
+    model: "My name is Daniel. I'm 30 years old. I'm from Spain. I'm a developer.",
     checklist: ['Cada frase tiene sujeto (I…)', 'La edad con «I’m», no con «have»', 'Profesión con «a/an»', 'Origen con «from»'],
   },
   {

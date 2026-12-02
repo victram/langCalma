@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { ICheck } from '../components/Icons';
 import { tagLabel } from '../content/tags';
-import { pendingMistakes, STREAK_TO_RESOLVE, useStore } from '../lib/store';
+import { dueMistakes, mistakeDue, pendingMistakes, STREAK_TO_RESOLVE, useStore } from '../lib/store';
 
 type Filter = 'todos' | 'leccion' | 'escritura';
 
@@ -15,7 +16,9 @@ export function Mistakes({ go }: { go: Go }) {
     .filter((m) => m.resolvedAt)
     .sort((a, b) => (b.resolvedAt ?? '').localeCompare(a.resolvedAt ?? ''));
   const maxCount = Math.max(1, ...pending.map((m) => m.count));
-  const n = Math.min(10, pending.length);
+  const due = dueMistakes(state);
+  const n = Math.min(10, due.length);
+  const later = pending.length - due.length;
   const example = pending.find((m) => m.streak > 0) ?? pending[0];
 
   return (
@@ -31,11 +34,18 @@ export function Mistakes({ go }: { go: Go }) {
         <div>
           <div className="hero-kicker">Repaso de hoy</div>
           <h2 className="hero-title sm">{n ? `${n} ${n === 1 ? 'error' : 'errores'} · ${Math.max(1, Math.round(n * 0.5))} min` : 'Nada que repasar'}</h2>
-          <p className="hero-sub">{n ? 'Mezcla de tus fallos más frecuentes, con ejemplos que pueden variar.' : 'Cuando falles algo en una sesión o al escribir, aparecerá aquí.'}</p>
+          <p className="hero-sub">
+            {n
+              ? 'Los fallos que te toca repasar hoy, con ejemplos que pueden variar.'
+              : pending.length
+                ? 'Hoy no te toca ninguno: cada acierto en un repaso los aparta unos días para que la memoria se asiente.'
+                : 'Cuando falles algo en una sesión o al escribir, aparecerá aquí.'}
+            {n > 0 && later > 0 && (later === 1 ? ' Otro volverá en los próximos días.' : ` Otros ${later} volverán en los próximos días.`)}
+          </p>
         </div>
-        {n > 0 && (
+        {pending.length > 0 && (
           <button className="btn white" onClick={() => go({ name: 'player', mode: 'review' })}>
-            Repasar ahora
+            {n ? 'Repasar ahora' : 'Repasar igualmente'}
           </button>
         )}
       </section>
@@ -62,8 +72,11 @@ export function Mistakes({ go }: { go: Go }) {
         {shown.map((m) => (
           <div className="err-table" key={m.key}>
             <span className="row gap">
-              <span className={'dot ' + (m.count >= 3 ? 'red' : m.count === 2 ? 'amber' : 'soft')} />
-              <strong>{tagLabel(m.tag)}</strong>
+              <span className={'dot ' + (m.count >= 3 ? 'red' : m.count === 2 ? 'amber' : 'soft')} aria-hidden="true" />
+              <span className="col tight">
+                <strong>{tagLabel(m.tag)}</strong>
+                <span className={'small ' + (mistakeDue(m) ? 'accent' : 'muted')}>{mistakeDue(m) ? 'Toca hoy' : 'Más adelante'}</span>
+              </span>
             </span>
             <span className="err-cell" title={m.prompt}>
               {m.wrong && <span className="strike">{m.wrong}</span>}
@@ -71,9 +84,7 @@ export function Mistakes({ go }: { go: Go }) {
               <span className="fix">{m.correct}</span>
             </span>
             <span className="row gap">
-              <span className="bar mini">
-                <span className={m.count >= 3 ? 'red' : ''} style={{ width: `${(m.count / maxCount) * 100}%` }} />
-              </span>
+              <Bar mini value={m.count / maxCount} tone={m.count >= 3 ? 'red' : undefined} label="Veces fallado respecto al error más repetido" />
               <strong>×{m.count}</strong>
             </span>
             <button className="btn small" onClick={() => go({ name: 'player', mode: 'review', tag: m.tag })}>

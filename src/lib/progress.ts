@@ -1,6 +1,8 @@
 import { ALL_LESSONS, PASS_SCORE } from '../content/curriculum';
 import type { AppState, Exercise, Lesson, MistakeRecord, Step, StepWithVariants, Week, WriteExercise } from '../types';
 import { today } from './store';
+import { CLOZE } from '../content/cloze';
+import { clozeAsWrite } from './exam';
 
 export type LessonStatus = 'passed' | 'retry' | 'available' | 'locked';
 
@@ -27,6 +29,8 @@ const EX_INDEX = new Map<string, Exercise[]>();
 for (const l of ALL_LESSONS)
   for (const s of l.steps)
     if (isExercise(s)) EX_INDEX.set(s.id, [s, ...((s as StepWithVariants).variants ?? [])]);
+// Las frases para completar también vuelven en «Mis errores» si se fallan.
+for (const c of CLOZE) EX_INDEX.set(c.id, [clozeAsWrite(c)]);
 
 export function exerciseVersions(id: string) {
   return EX_INDEX.get(id) ?? [];

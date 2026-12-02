@@ -3,36 +3,19 @@
 const { app, BrowserWindow, ipcMain, dialog, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const { createStorage } = require('./storage.cjs');
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // En la prueba de humo no se tocan los datos reales del usuario.
 if (process.env.CALMA_SMOKE) app.setPath('userData', path.join(app.getPath('temp'), 'calma-smoke'));
-const dataFile = () => path.join(app.getPath('userData'), 'calma-data.json');
-
-function readState() {
-  try {
-    return JSON.parse(fs.readFileSync(dataFile(), 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-function writeState(state) {
-  const file = dataFile();
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  // Escritura atómica: si la app se cierra a mitad, no se corrompe el progreso.
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
-  fs.renameSync(tmp, file);
-  return true;
-}
+const { dataFile, loadState, writeState } = createStorage(() => app.getPath('userData'));
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
-    minWidth: 1100,
-    minHeight: 720,
+    minWidth: 860,
+    minHeight: 620,
     backgroundColor: '#e8ebf5',
     title: 'Calma',
     autoHideMenuBar: true,
@@ -56,8 +39,8 @@ function createWindow() {
 
   // Prueba de humo: CALMA_SMOKE=ruta.png abre la app, guarda una captura y se cierra.
   if (process.env.CALMA_SMOKE) {
-    win.webContents.on('console-message', (_e, level, message) => {
-      if (level >= 2) console.error('[renderer]', message);
+    win.webContents.on('console-message', (e) => {
+      if (e.level === 'warning' || e.level === 'error') console.error('[renderer]', e.message);
     });
     win.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
@@ -80,8 +63,17 @@ app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
 
-  ipcMain.handle('state:load', () => readState());
+  ipcMain.handle('state:load', () => loadState());
   ipcMain.handle('state:save', (_e, state) => writeState(state));
+  // Guardado síncrono al cerrar la ventana: la página espera a que esté escrito en disco.
+  ipcMain.on('state:saveSync', (e, state) => {
+    try {
+      e.returnValue = writeState(state);
+    } catch (err) {
+      console.error('[calma] no se pudo guardar al cerrar:', err);
+      e.returnValue = false;
+    }
+  });
   ipcMain.handle('state:path', () => dataFile());
   ipcMain.handle('file:saveText', async (_e, { suggestedName, content }) => {
     const res = await dialog.showSaveDialog({

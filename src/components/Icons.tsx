@@ -68,6 +68,12 @@ export const ICopy = ({ size, ...p }: P) => (
 export const ISave = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></svg>
 );
+export const ITimer = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3" /></svg>
+);
+export const ITrophy = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></svg>
+);
 export const ICalendar = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
 );

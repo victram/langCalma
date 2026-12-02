@@ -17,6 +17,14 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 - **No avanzas con la base floja**: cada sesión se desbloquea al superar la anterior con un 70 %. Al repetirla salen ejemplos diferentes.
 - **Día 5 de cada semana**: repaso y prueba centrada en lo que sabes hacer.
 - **Escribir**: consignas por semana con corrector local de errores típicos, autoevaluación y texto modelo (que aparece después de intentarlo).
+- **Contrarreloj de vocabulario**: aparece una palabra en español y la escribes en inglés (o al revés, o mezclado). Empiezas con 30 s:
+  - cada acierto suma 2 s y puntos;
+  - cada fallo resta 1 s;
+  - saltar resta 5 s;
+  - con 5 aciertos seguidos sube el multiplicador (hasta ×4).
+
+  Cuando llegas a 0 se acaba la partida y ves tus puntos y las palabras que debes repasar. Hay unas 2600 palabras en 67 categorías (colores, días, animales, frutas, ropa, la casa, herramientas, fiestas, el banco, el médico, frases hechas…). Las palabras que fallas salen más a menudo.
+- **Logros**: 62 medallas en cinco grupos (partidas, puntos y rachas, vocabulario, categorías y constancia), que se anuncian al terminar la partida en que las consigues, y todas tus palabras por categoría con las veces que las has acertado. Las categorías se desbloquean al llegar a su unidad del curso.
 - **Progreso y resúmenes**: minutos por día, aciertos, temas completados, errores frecuentes y puntos pendientes. Cada sesión genera un **resumen en Markdown** que puedes copiar o guardar para retomar donde lo dejaste.
 
 ## Estado del contenido
@@ -31,10 +39,16 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 | | 6 · Presente simple: negativa y pregunta | ✅ 5 sesiones |
 | | 7 · Preguntas, fechas y frecuencia | ✅ 5 sesiones |
 | | 8 · Lugares y habilidades (+ repaso del mes) | ✅ 5 sesiones |
-| 3 · Situaciones cotidianas y pasado | 9–12 | 🕓 en preparación |
-| 4 · Conectar ideas y conversar | 13–16 | 🕓 en preparación |
+| 3 · Situaciones cotidianas y pasado | 9 · Presente continuo | ✅ 5 sesiones |
+| | 10 · Comida y compras | ✅ 5 sesiones |
+| | 11 · Pasado de «to be» | ✅ 5 sesiones |
+| | 12 · Pasado simple (+ repaso del mes) | ✅ 5 sesiones |
+| 4 · Conectar ideas y conversar | 13 · Planes y futuro (going to, will) | ✅ 5 sesiones |
+| | 14 · Comparaciones | ✅ 5 sesiones |
+| | 15 · Gustos, consejos y obligaciones | ✅ 5 sesiones |
+| | 16 · Integración y evaluación final | ✅ 5 sesiones |
 
-El temario completo de las 16 semanas ya aparece en la app; las semanas sin sesiones se muestran como «en preparación». El corrector de escritura ya incluye reglas para temas posteriores (tercera persona -s, in/on con días, did + forma base, comparativos…) para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…) y para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…).
+El curso está completo: 16 semanas y 80 sesiones. El corrector de escritura incluye reglas para el mes 1 (a/an, posición y plural del adjetivo, plurales irregulares, the + posesivo…), para el mes 2 (do/does, «Are you work?», there is/are, can to, in/on/at con horas y partes del día, posición de always/never…) para el mes 3 (falta de am/is/are con -ing, verbos de estado, ortografía de -ing, incontables, much/many, some en negativas, was/were, «I born», pasados irregulares, ago y last…) y para el mes 4 (will to, will + -s, «bigger that», more + adjetivo corto, «the most big», gooder, expensiver, enjoy to, «I’d like go», should to, «she have to»…).
 
 ## Tecnologías
 

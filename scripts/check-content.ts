@@ -3,8 +3,11 @@
 // comporta como se espera con respuestas típicas de alumnos.
 import { ALL_LESSONS, WEEKS } from '../src/content/curriculum';
 import { TAGS } from '../src/content/tags';
+import { checkWord, WORD_CATEGORIES, WORDS, wordKey } from '../src/content/words';
 import { checkAnswer, normalize } from '../src/lib/answer';
 import { checkWriting } from '../src/lib/writingRules';
+import { freshState } from '../src/lib/store';
+import { longestDayStreak, medals, newMedals, recordGame } from '../src/lib/wordgame';
 import type { Exercise, StepWithVariants } from '../src/types';
 
 let fails = 0;
@@ -157,6 +160,114 @@ ok(
   W("I usually get up at seven. She doesn't drive. Do you work from home? There are two parks near my house and there's a bank. I can swim. What does she do?").length === 0,
   'texto correcto del mes 2 sin errores',
 );
+
+// mes 3
+ok(W('I working now.').includes('I am working'), 'falta to be en continuo');
+ok(W('She talking on the phone.').includes('She is talking'), 'she + -ing sin is');
+ok(W('Are you working today?').length === 0, 'Are you working es correcto');
+ok(W("I'm knowing the answer.").includes('I know'), 'verbo de estado en -ing');
+ok(W("She's liking her job.").includes('She likes'), 'she is liking');
+ok(W('I am writeing an email.').includes('writing'), 'ortografía -ing');
+ok(W('I need a bread.').includes('some bread'), 'a + incontable');
+ok(W('I need informations.').includes('information'), 'incontable en plural');
+ok(W('There are much people.').includes('many people'), 'much people');
+ok(W("I don't have many time.").includes('much time'), 'many time');
+ok(W("There isn't some milk.").includes("isn't any"), 'some en negativa');
+ok(W('I like a coffee, please.').some((f) => f.startsWith("I'd like")), 'I like a coffee please');
+ok(W('I were tired yesterday.').includes('I was'), 'I were');
+ok(W('If I were you, I would go.').length === 0, 'if I were es correcto');
+ok(W('They was at home.').includes('They were'), 'they was');
+ok(W('Yesterday I am at home.').includes('Yesterday I was'), 'yesterday + presente');
+ok(W('I born in 1990.').includes('I was born'), 'I born');
+ok(W("I didn't was there.").includes("wasn't"), "didn't was");
+ok(W('I goed to the beach.').includes('went'), 'goed');
+ok(W('We buyed a car.').includes('bought'), 'buyed');
+ok(W("She didn't came.").includes("didn't come"), "didn't came");
+ok(W('I was in Paris ago two years.').includes('two years ago'), 'ago delante');
+ok(W('We went to Rome in last summer.').includes('last summer'), 'in last summer');
+ok(
+  W("Last weekend was great. I went to the market and bought some fish. There wasn't any bread. We were very tired, so we didn't go out. Are you working today? I'd like a coffee, please.").length === 0,
+  'texto correcto del mes 3 sin errores',
+);
+
+// mes 4
+ok(W('I will to help you.').includes('will help'), 'will to');
+ok(W("I'll to call you.").includes("'ll call"), "'ll to");
+ok(W('She will goes tomorrow.').includes('will go'), 'will + -s');
+ok(W('He should works less.').includes('should work'), 'should + -s');
+ok(W('It will is sunny.').includes('will be'), 'will is');
+ok(W('Madrid is bigger that Valencia.').includes('bigger than'), 'bigger that');
+ok(W('It is more expensive that the other one.').includes('more expensive than'), 'more expensive that');
+ok(W('This car is more cheap.').includes('cheaper'), 'more cheap');
+ok(W('It is more cheaper.').includes('cheaper'), 'more cheaper');
+ok(W('It is the most big city.').includes('the biggest'), 'the most big');
+ok(W('This is gooder.').includes('better'), 'gooder');
+ok(W('The goodest pizza.').includes('best'), 'goodest');
+ok(W('This hotel is expensiver.').includes('more expensive'), 'expensiver');
+ok(W('I enjoy to cook.').includes('enjoy cooking'), 'enjoy to');
+ok(W("I don't mind to wait.").includes('mind waiting'), 'mind to');
+ok(W("I'd like go to Paris.").includes("'d like to go"), "I'd like go");
+ok(W('I would like have a coffee.').includes('would like to have'), 'would like have');
+ok(W('You should to rest.').includes('should rest'), 'should to');
+ok(W('You must to go.').includes('must go'), 'must to');
+ok(W('She shoulds rest.').includes('She should'), 'shoulds');
+ok(W('She have to work.').some((f) => /has/.test(f)), 'she have to');
+ok(W('I have to work and she has to study.').length === 0, 'have to correcto');
+ok(W('I have five years of experience.').length === 0, 'years of experience no es edad');
+ok(W("What's she wearing?").length === 0, "what's she wearing");
+ok(
+  W(
+    "I'm going to visit my parents next week. I think it will rain. Madrid is bigger than Valencia, and it's the most expensive city in Spain. I love cooking and I enjoy reading. I'd like to go to Paris. You should rest. She has to work late because the deadline is tomorrow, so she won't come. Could you repeat that, please?",
+  ).length === 0,
+  'texto correcto del mes 4 sin errores',
+);
+
+// ---------- banco de palabras (Contrarreloj) ----------
+ok(WORDS.length >= 1000, `el banco debe tener al menos 1000 palabras (tiene ${WORDS.length})`);
+ok(new Set(WORDS.map((w) => w.id)).size === WORDS.length, 'ids de palabras repetidos');
+ok(new Set(WORD_CATEGORIES.map((c) => c.id)).size === WORD_CATEGORIES.length, 'categorías repetidas');
+for (let wk = 1; wk <= 16; wk++) ok(WORD_CATEGORIES.some((c) => c.week === wk), `la unidad ${wk} no desbloquea ninguna categoría`);
+for (const w of WORDS) {
+  ok(w.en.length && w.es.length && w.en.every(Boolean) && w.es.every(Boolean), `${w.id}: palabra mal escrita`);
+  ok(wordKey(w.en[0]) !== wordKey(w.es[0]), `${w.id}: inglés y español iguales («${w.en[0]}»), la pregunta sería trivial`);
+  for (const dir of ['es-en', 'en-es'] as const) {
+    const sol = dir === 'es-en' ? w.en : w.es;
+    for (const s of sol) ok(checkWord(w, dir, s) === 'correct', `${w.id}: «${s}» no se acepta (${dir})`);
+  }
+}
+const wHello = WORDS.find((w) => w.id === 'saludos:hello')!;
+ok(checkWord(wHello, 'es-en', 'Hi') === 'correct', 'sinónimo: hola → hi');
+const wTue = WORDS.find((w) => w.id === 'calendario:tuesday')!;
+ok(checkWord(wTue, 'en-es', 'Martes') === 'correct', 'mayúsculas y tildes');
+ok(checkWord(wTue, 'es-en', 'tuesday') === 'correct', 'días en minúscula');
+ok(checkWord(wTue, 'es-en', 'tuesdy') === 'typo', 'errata de una letra');
+ok(checkWord(wTue, 'es-en', 'thursday') === 'wrong', 'otro día es fallo');
+const wGetUp = WORDS.find((w) => w.id === 'rutina:get up')!;
+ok(checkWord(wGetUp, 'es-en', 'to get up') === 'correct', 'verbo con «to»');
+const wRed = WORDS.find((w) => w.id === 'colores:red')!;
+ok(checkWord(wRed, 'en-es', 'roja') === 'correct', 'femenino aceptado');
+ok(checkWord(wRed, 'en-es', 'red') === 'wrong', 'repetir la palabra no vale');
+
+// ---------- Logros ----------
+{
+  const fresh = freshState();
+  const ms = medals(fresh);
+  ok(ms.length >= 62, `debe haber al menos 62 medallas (hay ${ms.length})`);
+  ok(new Set(ms.map((m) => m.id)).size === ms.length, 'ids de medallas repetidos');
+  for (const m of ms) ok(m.goal > 0 && m.title && m.desc, `medalla incompleta: ${m.id}`);
+  ok(ms.every((m) => m.value < m.goal), 'un estado nuevo no debe tener medallas');
+  const after = structuredClone(fresh);
+  recordGame(
+    after,
+    { at: new Date(2026, 0, 1, 23, 30).toISOString(), score: 120, correct: 12, fails: 0, skips: 0, bestStreak: 12, seconds: 54, mode: 'mix', cat: 'colores' },
+    { 'colores:red': { ok: 1, fail: 0, skip: 0 } },
+  );
+  const got = new Set(newMedals(fresh, after).map((m) => m.id));
+  for (const id of ['first', 'p50', 'p100', 's5', 's10', 'perfect1', 'catgame', 'night']) ok(got.has(id), `debería ganar «${id}»`);
+  for (const id of ['p300', 'noskip', 'morning', 'd60', 'cat1']) ok(!got.has(id), `no debería ganar «${id}»`);
+  ok(longestDayStreak(['2026-01-30', '2026-01-31', '2026-02-01', '2026-02-03']) === 3, 'racha de días cruzando de mes');
+  ok(longestDayStreak([]) === 0, 'racha vacía');
+}
 
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {

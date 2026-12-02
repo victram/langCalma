@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { useStore } from './lib/store';
+import { Achievements } from './screens/Achievements';
 import { Home } from './screens/Home';
 import { LessonIntro } from './screens/LessonIntro';
 import { Mistakes } from './screens/Mistakes';
@@ -9,6 +10,7 @@ import { Player } from './screens/Player';
 import { Progress } from './screens/Progress';
 import { SettingsModal } from './screens/Settings';
 import { Temario } from './screens/Temario';
+import { WordGame } from './screens/WordGame';
 import { Writing } from './screens/Writing';
 
 export type Route =
@@ -19,7 +21,9 @@ export type Route =
   | { name: 'player'; mode: 'review'; tag?: string }
   | { name: 'writing' }
   | { name: 'errors' }
-  | { name: 'progress' };
+  | { name: 'progress' }
+  | { name: 'game' }
+  | { name: 'achievements' };
 
 export type Go = (r: Route) => void;
 
@@ -56,6 +60,8 @@ export default function App() {
         {route.name === 'writing' && <Writing />}
         {route.name === 'errors' && <Mistakes go={go} />}
         {route.name === 'progress' && <Progress go={go} />}
+        {route.name === 'game' && <WordGame go={go} />}
+        {route.name === 'achievements' && <Achievements go={go} />}
       </main>
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>

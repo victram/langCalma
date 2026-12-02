@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Go } from '../App';
 import { Speaker } from '../components/Audio';
-import { IArrow, IBook, IPen, IRedo } from '../components/Icons';
+import { IArrow, IBook, IPen, IRedo, ITimer } from '../components/Icons';
 import { WeekChart } from '../components/WeekChart';
 import { ALL_LESSONS, lessonLabel, MONTHS, PASS_SCORE, WEEKS } from '../content/curriculum';
 import { checkAnswer } from '../lib/answer';
@@ -87,6 +87,13 @@ export function Home({ go }: { go: Go }) {
               </span>
               <strong>Temario</strong>
               <span className="muted small">16 semanas · repite cualquier sesión superada</span>
+            </button>
+            <button className="card quick-card" onClick={() => go({ name: 'game' })}>
+              <span className="q-icon">
+                <ITimer />
+              </span>
+              <strong>Contrarreloj</strong>
+              <span className="muted small">{state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}</span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'writing' })}>
               <span className="q-icon">

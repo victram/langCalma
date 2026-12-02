@@ -1,12 +1,14 @@
 import type { Go, Route } from '../App';
 import { useStore, pendingMistakes, today } from '../lib/store';
 import { currentWeekActivity } from '../lib/progress';
-import { IBook, IChart, IGear, IHome, IPen, IRedo, ICalendar } from './Icons';
+import { IBook, IChart, IGear, IHome, IPen, IRedo, ICalendar, ITimer, ITrophy } from './Icons';
 
 const NAV = [
   { name: 'home', label: 'Inicio', icon: IHome },
   { name: 'temario', label: 'Temario', icon: IBook },
   { name: 'writing', label: 'Escribir', icon: IPen },
+  { name: 'game', label: 'Contrarreloj', icon: ITimer },
+  { name: 'achievements', label: 'Logros', icon: ITrophy },
   { name: 'errors', label: 'Mis errores', icon: IRedo },
   { name: 'progress', label: 'Progreso', icon: IChart },
 ] as const;

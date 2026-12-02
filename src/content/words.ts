@@ -1,6 +1,7 @@
 // Banco de palabras sueltas para el modo Contrarreloj y la pestaña de Logros.
 // Formato de cada lista: «inglés=español; …». Las alternativas válidas van con «/»
 // (la primera es la que se muestra). Cada categoría se desbloquea al llegar a su unidad.
+import { EXTRA_CATEGORIES } from './words-extra';
 
 export interface WordCategory {
   id: string;
@@ -21,7 +22,7 @@ export interface Word {
   es: string[];
 }
 
-export const WORD_CATEGORIES: WordCategory[] = [
+const BASE_CATEGORIES: WordCategory[] = [
   // ---------- Unidad 1 ----------
   {
     id: 'saludos',
@@ -500,6 +501,9 @@ export const WORD_CATEGORIES: WordCategory[] = [
       translate=traducir; slowly=despacio; quickly=rápido/rápidamente; library card=carné de biblioteca`,
   },
 ];
+
+/** Todas las categorías, ordenadas por la unidad en la que se desbloquean. */
+export const WORD_CATEGORIES: WordCategory[] = [...BASE_CATEGORIES, ...EXTRA_CATEGORIES].sort((a, b) => a.week - b.week);
 
 const parseList = (s: string) =>
   s

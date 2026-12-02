@@ -48,18 +48,26 @@ export function normalize(s: string, expand = true): string {
   return t;
 }
 
+/**
+ * Distancia de edición entre dos textos. Además de añadir, quitar o cambiar una
+ * letra, intercambiar dos letras seguidas («nmae» → «name») cuenta como un solo
+ * error, porque es la errata más habitual al teclear.
+ */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
   const m = a.length;
   const n = b.length;
   if (!m) return n;
   if (!n) return m;
+  let prev2: number[] = [];
   let prev = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) {
     const cur = [i];
     for (let j = 1; j <= n; j++) {
       cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
     }
+    prev2 = prev;
     prev = cur;
   }
   return prev[n];

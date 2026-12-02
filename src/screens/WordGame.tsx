@@ -30,6 +30,12 @@ interface Played {
   fails: number;
 }
 
+function makeRound(pool: Word[], recent: string[], state: Parameters<typeof pickWord>[2], mode: Mode) {
+  const word = pickWord(pool, recent, state);
+  const dir: Direction = mode === 'mix' ? (Math.random() < 0.5 ? 'es-en' : 'en-es') : mode;
+  return { word, dir };
+}
+
 const MODE_LABEL: Record<Mode, string> = { 'es-en': 'Español → inglés', 'en-es': 'Inglés → español', mix: 'Mezcla' };
 
 export function WordGame({ go }: { go: Go }) {
@@ -41,7 +47,7 @@ export function WordGame({ go }: { go: Go }) {
   const [summary, setSummary] = useState<Summary | null>(null);
 
   const week = unlockedWeek(state);
-  const pool = useMemo(() => unlockedWords(state, cat || undefined), [state.lessons, cat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pool = useMemo(() => unlockedWords(state, cat || undefined), [state.lessons, cat]); // oxlint-disable-line react-hooks/exhaustive-deps -- solo cambia con el progreso del curso
 
   const finish = useCallback(
     (raw: GameResult, played: Played[], deltas: Record<string, WordDelta>) => {
@@ -165,8 +171,8 @@ function Playing({
   onQuit: () => void;
 }) {
   const { state } = useStore();
-  const startedAt = useRef(performance.now());
-  const endAt = useRef(performance.now() + GAME.start * 1000);
+  const startedAt = useRef(0);
+  const endAt = useRef(0);
   const recent = useRef<string[]>([]);
   const played = useRef<Played[]>([]);
   const deltas = useRef<Record<string, WordDelta>>({});
@@ -175,14 +181,13 @@ function Playing({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const newRound = () => {
-    const w = pickWord(pool, recent.current, state);
-    recent.current.push(w.id);
-    const dir: Direction = mode === 'mix' ? (Math.random() < 0.5 ? 'es-en' : 'en-es') : mode;
+    const r = makeRound(pool, recent.current, state, mode);
+    recent.current.push(r.word.id);
     failsOnWord.current = 0;
-    return { word: w, dir };
+    return r;
   };
 
-  const [round, setRound] = useState(newRound);
+  const [round, setRound] = useState(() => makeRound(pool, [], state, mode));
   const [value, setValue] = useState('');
   const [left, setLeft] = useState(GAME.start * 1000);
   const [score, setScore] = useState(0);
@@ -209,6 +214,14 @@ function Playing({
     const c = countsRef.current;
     onEnd({ at: new Date().toISOString(), score: scoreRef.current, correct: c.correct, fails: c.fails, skips: c.skips, bestStreak: c.bestStreak, seconds }, played.current, deltas.current);
   }, [onEnd]);
+
+  // Arranque: el reloj empieza al montar la partida.
+  useEffect(() => {
+    startedAt.current = performance.now();
+    endAt.current = startedAt.current + GAME.start * 1000;
+    recent.current = [round.word.id];
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- solo al empezar la partida
+  }, []);
 
   // Reloj.
   useEffect(() => {

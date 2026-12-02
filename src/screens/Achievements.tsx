@@ -32,7 +32,7 @@ export function Achievements({ go }: { go: Go }) {
           .filter((w) => !q || [...w.en, ...w.es].some((x) => wordKey(x).includes(q)));
         return { c, words, shown, locked: c.week > week, got: words.filter((w) => hits(w.id) > 0).length };
       }),
-    [state.words, filter, q, week], // eslint-disable-line react-hooks/exhaustive-deps
+    [state.words, filter, q, week], // oxlint-disable-line react-hooks/exhaustive-deps -- solo cambia con el progreso del curso
   );
 
   return (

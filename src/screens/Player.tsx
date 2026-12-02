@@ -1,9 +1,10 @@
 // Reproductor de sesión: recorre los pasos de una lección (o un repaso de errores),
 // corrige, explica y, al final, guarda el progreso y genera el resumen.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Go, Route } from '../App';
 import { ChoiceView, ExplainView, MatchView, OrderView, SpeakView, VocabView, WriteView, type Outcome } from '../components/Exercises';
 import { ICheck, IX } from '../components/Icons';
+import { Modal } from '../components/Modal';
 import { Rich } from '../components/Rich';
 import { lessonById, lessonLabel, PASS_SCORE } from '../content/curriculum';
 import { tagLabel } from '../content/tags';
@@ -29,10 +30,10 @@ const MAX_SESSION_SECONDS = 45 * 60;
 export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   const { state, update } = useStore();
   const lesson = route.mode === 'lesson' ? lessonById(route.lessonId) : undefined;
-  const startedAt = useRef(Date.now());
+  const [startedAt] = useState(() => Date.now());
 
   // Cola inicial (se calcula una vez al abrir la sesión).
-  const initial = useMemo<QItem[]>(() => {
+  const [queue, setQueue] = useState<QItem[]>(() => {
     if (lesson) {
       const attempt = state.lessons[lesson.id]?.attempts ?? 0;
       const own = new Set(lesson.steps.filter(isExercise).map((s) => s.id));
@@ -49,9 +50,8 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     const tag = route.mode === 'review' ? route.tag : undefined;
     const list = pendingMistakes(state).filter((m) => !tag || m.tag === tag);
     return list.slice(0, 10).map((m, i) => ({ step: { ...reviewExercise(m, i + 1), section: 'repaso' as Section }, review: true }));
-  }, []);
+  });
 
-  const [queue, setQueue] = useState<QItem[]>(initial);
   const [pos, setPos] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [results, setResults] = useState<{ item: QItem; outcome: Outcome }[]>([]);
@@ -109,7 +109,8 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   };
 
   const finish = (all: { item: QItem; outcome: Outcome }[]) => {
-    const seconds = Math.min(MAX_SESSION_SECONDS, Math.round((Date.now() - startedAt.current) / 1000));
+    // oxlint-disable-next-line react/purity -- se llama desde un manejador (al terminar), no al pintar
+    const seconds = Math.min(MAX_SESSION_SECONDS, Math.round((Date.now() - startedAt) / 1000));
     const scored = all.filter((r) => r.outcome.scored && !r.item.retry);
     const correct = scored.filter((r) => r.outcome.correct).length;
     const score = scored.length ? correct / scored.length : 1;
@@ -176,7 +177,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   return (
     <div className="player">
       <header className="player-head">
-        <button className="icon-btn square" onClick={() => setConfirmExit(true)} title="Salir">
+        <button className="icon-btn square" onClick={() => setConfirmExit(true)} title="Salir" aria-label="Salir de la sesión">
           <IX />
         </button>
         <div className="player-progress">
@@ -255,8 +256,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       ) : null}
 
       {confirmExit && (
-        <div className="modal-back" onClick={() => setConfirmExit(false)}>
-          <div className="modal small" onClick={(e) => e.stopPropagation()}>
+        <Modal label="¿Salir de la sesión?" small onClose={() => setConfirmExit(false)}>
             <h2>¿Salir de la sesión?</h2>
             <p className="muted">Los errores que hayas cometido ya están guardados en «Mis errores», pero la sesión no contará como completada.</p>
             <div className="modal-actions">
@@ -267,8 +267,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
                 Salir
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

@@ -250,6 +250,7 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
           }
         : null,
     );
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- onDone y bindSubmit cambian en cada render del reproductor; incluirlos crearía un bucle
   }, [value, outcome]);
 
   return (
@@ -285,7 +286,7 @@ export function WriteView({ ex, outcome, onDone, bindSubmit }: ExProps<WriteExer
 // ---------- Ordenar palabras ----------
 
 export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExercise>) {
-  const pool = useMemo(() => shuffle(ex.tiles.map((t, i) => ({ t, i })), seedOf(ex.id + ex.prompt)), [ex.id, ex.prompt]);
+  const pool = useMemo(() => shuffle(ex.tiles.map((t, i) => ({ t, i })), seedOf(ex.id + ex.prompt)), [ex.id, ex.prompt, ex.tiles]);
   const [chosen, setChosen] = useState<number[]>([]);
   const sentence = chosen.map((i) => ex.tiles[i]).join(' ');
 
@@ -298,6 +299,7 @@ export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExer
           }
         : null,
     );
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- onDone y bindSubmit cambian en cada render del reproductor; incluirlos crearía un bucle
   }, [chosen, outcome]);
 
   return (
@@ -327,7 +329,7 @@ export function OrderView({ ex, outcome, onDone, bindSubmit }: ExProps<OrderExer
 // ---------- Emparejar ----------
 
 export function MatchView({ ex, outcome, onDone }: ExProps<MatchExercise>) {
-  const right = useMemo(() => shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })), seedOf(ex.id)), [ex.id]);
+  const right = useMemo(() => shuffle(ex.pairs.map((p, i) => ({ t: p[1], i })), seedOf(ex.id)), [ex.id, ex.pairs]);
   const [selLeft, setSelLeft] = useState<number | null>(null);
   const [done, setDone] = useState<number[]>([]);
   const [wrongFlash, setWrongFlash] = useState<number | null>(null);

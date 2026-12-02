@@ -161,7 +161,7 @@ function PhraseOfDay() {
     const src = passed.length ? passed : ALL_LESSONS.slice(0, 1);
     return src.flatMap((l) => l.steps.filter((s): s is WriteExercise => s.kind === 'write'));
   }, [state.lessons]);
-  const dayNum = Math.floor(Date.now() / 86400000);
+  const [dayNum] = useState(() => Math.floor(Date.now() / 86400000));
   const ex = pool[dayNum % Math.max(1, pool.length)];
   const [value, setValue] = useState('');
   const [result, setResult] = useState<null | { ok: boolean; text: string }>(null);

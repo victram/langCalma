@@ -38,8 +38,8 @@ export function Onboarding() {
         </ul>
         <VoicePicker />
         <div className="field">
-          <label>¿Cómo te llamas?</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && start()} placeholder="Tu nombre" autoFocus />
+          <label htmlFor="name">¿Cómo te llamas?</label>
+          <input id="name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && start()} placeholder="Tu nombre" autoFocus />
         </div>
         <button className="btn primary block big" disabled={!name.trim()} onClick={start}>
           Empezar el curso

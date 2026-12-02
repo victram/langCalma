@@ -129,9 +129,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('beforeunload', flush);
   }, []);
 
+  const voiceURI = state?.settings.voiceURI;
+  const rate = state?.settings.rate;
   useEffect(() => {
-    if (state) configureSpeech({ voiceURI: state.settings.voiceURI, rate: state.settings.rate });
-  }, [state?.settings.voiceURI, state?.settings.rate]);
+    if (rate !== undefined) configureSpeech({ voiceURI, rate });
+  }, [voiceURI, rate]);
 
   const update = useCallback((fn: (d: AppState) => void) => {
     setState((prev) => {

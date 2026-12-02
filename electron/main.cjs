@@ -3,74 +3,12 @@
 const { app, BrowserWindow, ipcMain, dialog, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const { createStorage } = require('./storage.cjs');
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 // En la prueba de humo no se tocan los datos reales del usuario.
 if (process.env.CALMA_SMOKE) app.setPath('userData', path.join(app.getPath('temp'), 'calma-smoke'));
-const dataFile = () => path.join(app.getPath('userData'), 'calma-data.json');
-const backupFile = () => dataFile().replace(/\.json$/, '.bak.json');
-
-/** Lee un JSON de progreso. Devuelve null si no existe y lanza si está dañado. */
-function readJson(file) {
-  if (!fs.existsSync(file)) return null;
-  const s = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('formato no válido');
-  return s;
-}
-
-/**
- * Carga el progreso. Si el archivo está dañado, NO se pierde: se aparta con otro
- * nombre, se recupera la copia de seguridad (el guardado anterior) y se avisa.
- */
-function loadState() {
-  let damaged = null;
-  try {
-    const s = readJson(dataFile());
-    if (s) return { state: s, notice: null };
-  } catch {
-    damaged = dataFile().replace(/\.json$/, `.danado-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-    try {
-      fs.renameSync(dataFile(), damaged);
-    } catch {
-      damaged = dataFile();
-    }
-  }
-  let backup = null;
-  try {
-    backup = readJson(backupFile());
-  } catch {
-    /* la copia también está dañada: se empieza de cero, pero el archivo dañado se conserva */
-  }
-  if (backup) {
-    writeState(backup);
-    const notice = damaged
-      ? `Tu archivo de progreso estaba dañado. Se ha recuperado la copia del guardado anterior (puede faltar lo último que hiciste). El archivo dañado se ha guardado en ${damaged}.`
-      : 'No se encontró tu archivo de progreso y se ha recuperado la copia de seguridad.';
-    return { state: backup, notice };
-  }
-  if (damaged)
-    return {
-      state: null,
-      notice: `Tu archivo de progreso estaba dañado y no había copia de seguridad válida, así que empiezas de cero. El archivo dañado no se ha borrado: está en ${damaged}.`,
-    };
-  return { state: null, notice: null };
-}
-
-function writeState(state) {
-  const file = dataFile();
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  // Escritura atómica: si la app se cierra a mitad, no se corrompe el progreso.
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
-  // El guardado anterior pasa a ser la copia de seguridad (solo si es válido).
-  try {
-    if (readJson(file)) fs.copyFileSync(file, backupFile());
-  } catch {
-    /* el actual está dañado: se conserva la copia que ya hubiera */
-  }
-  fs.renameSync(tmp, file);
-  return true;
-}
+const { dataFile, loadState, writeState } = createStorage(() => app.getPath('userData'));
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -101,8 +39,8 @@ function createWindow() {
 
   // Prueba de humo: CALMA_SMOKE=ruta.png abre la app, guarda una captura y se cierra.
   if (process.env.CALMA_SMOKE) {
-    win.webContents.on('console-message', (_e, level, message) => {
-      if (level >= 2) console.error('[renderer]', message);
+    win.webContents.on('console-message', (e) => {
+      if (e.level === 'warning' || e.level === 'error') console.error('[renderer]', e.message);
     });
     win.webContents.once('did-finish-load', () => {
       setTimeout(async () => {

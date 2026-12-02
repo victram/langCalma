@@ -16,6 +16,7 @@ export function Speaker({ text, size = 'md', slow = true, autoPlay = false }: { 
       const t = setTimeout(() => play(false), 250);
       return () => clearTimeout(t);
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- play solo depende de text, que ya está
   }, [text, autoPlay]);
   return (
     <span className="speaker">

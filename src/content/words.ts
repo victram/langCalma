@@ -2,6 +2,7 @@
 // Formato de cada lista: «inglés=español; …». Las alternativas válidas van con «/»
 // (la primera es la que se muestra). Cada categoría se desbloquea al llegar a su unidad.
 import { EXTRA_CATEGORIES } from './words-extra';
+import { levenshtein } from '../lib/answer';
 
 export interface WordCategory {
   id: string;
@@ -575,17 +576,6 @@ export function validKeys(w: Word, dir: Direction): Set<string> {
   return out;
 }
 
-function lev(a: string, b: string): number {
-  if (a === b) return 0;
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[b.length];
-}
-
 export type WordVerdict = 'correct' | 'typo' | 'wrong';
 
 /** Corrige una respuesta: exacta, con una errata (palabras de 5+ letras) o mal. */
@@ -594,7 +584,7 @@ export function checkWord(w: Word, dir: Direction, answer: string): WordVerdict 
   if (!k) return 'wrong';
   const valid = validKeys(w, dir);
   if (valid.has(k)) return 'correct';
-  for (const v of valid) if (v.length >= 5 && lev(k, v) <= 1) return 'typo';
+  for (const v of valid) if (v.length >= 5 && levenshtein(k, v) <= 1) return 'typo';
   return 'wrong';
 }
 

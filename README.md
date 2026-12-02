@@ -24,7 +24,7 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
   - con 5 aciertos seguidos sube el multiplicador (hasta ×4).
 
   Cuando llegas a 0 se acaba la partida y ves tus puntos y las palabras que debes repasar. Hay unas 2600 palabras en 67 categorías (colores, días, animales, frutas, ropa, la casa, herramientas, fiestas, el banco, el médico, frases hechas…). Las palabras que fallas salen más a menudo.
-- **Logros**: medallas, y todas tus palabras por categoría con las veces que las has acertado. Las categorías se desbloquean al llegar a su unidad del curso.
+- **Logros**: 62 medallas en cinco grupos (partidas, puntos y rachas, vocabulario, categorías y constancia), que se anuncian al terminar la partida en que las consigues, y todas tus palabras por categoría con las veces que las has acertado. Las categorías se desbloquean al llegar a su unidad del curso.
 - **Progreso y resúmenes**: minutos por día, aciertos, temas completados, errores frecuentes y puntos pendientes. Cada sesión genera un **resumen en Markdown** que puedes copiar o guardar para retomar donde lo dejaste.
 
 ## Estado del contenido

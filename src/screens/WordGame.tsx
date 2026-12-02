@@ -4,16 +4,23 @@ import { ILock } from '../components/Icons';
 import { CATEGORY_BY_ID, checkWord, promptOf, solutionOf, WORD_CATEGORIES, WORDS, type Direction, type Word } from '../content/words';
 import { speak } from '../lib/speech';
 import { addActivity, useStore } from '../lib/store';
-import { GAME, multiplier, pickWord, recordGame, unlockedWeek, unlockedWords, type WordDelta } from '../lib/wordgame';
-import type { GameResult } from '../types';
+import { GAME, multiplier, newMedals, pickWord, recordGame, unlockedWeek, unlockedWords, type Medal, type WordDelta } from '../lib/wordgame';
+import type { GameMode, GameResult } from '../types';
 
-type Mode = Direction | 'mix';
+type Mode = GameMode;
 type Phase = 'setup' | 'playing' | 'over';
 
 interface Flash {
   kind: 'ok' | 'typo' | 'ko' | 'skip';
   text: string;
   id: number;
+}
+
+interface Summary {
+  result: GameResult;
+  played: Played[];
+  record: boolean;
+  earned: Medal[];
 }
 
 interface Played {
@@ -31,22 +38,26 @@ export function WordGame({ go }: { go: Go }) {
   const [mode, setMode] = useState<Mode>('es-en');
   const [cat, setCat] = useState<string>('');
   const [voice, setVoice] = useState(true);
-  const [summary, setSummary] = useState<{ result: GameResult; played: Played[]; record: boolean } | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
 
   const week = unlockedWeek(state);
   const pool = useMemo(() => unlockedWords(state, cat || undefined), [state.lessons, cat]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = useCallback(
-    (result: GameResult, played: Played[], deltas: Record<string, WordDelta>) => {
+    (raw: GameResult, played: Played[], deltas: Record<string, WordDelta>) => {
+      const result: GameResult = { ...raw, mode, cat };
       const record = result.score > 0 && result.score > state.game.best;
+      const next = structuredClone(state);
+      recordGame(next, result, deltas);
+      const earned = newMedals(state, next);
       update((d) => {
         recordGame(d, result, deltas);
         addActivity(d, { seconds: result.seconds, exercises: result.correct + result.fails + result.skips, correct: result.correct });
       });
-      setSummary({ result, played, record });
+      setSummary({ result, played, record, earned });
       setPhase('over');
     },
-    [state.game.best, update],
+    [state, update, mode, cat],
   );
 
   if (phase === 'playing') return <Playing pool={pool} mode={mode} voice={voice} onEnd={finish} onQuit={() => setPhase('setup')} />;
@@ -358,13 +369,13 @@ function GameOver({
   onSetup,
   go,
 }: {
-  summary: { result: GameResult; played: Played[]; record: boolean };
+  summary: Summary;
   best: number;
   onAgain: () => void;
   onSetup: () => void;
   go: Go;
 }) {
-  const { result: r, played, record } = summary;
+  const { result: r, played, record, earned } = summary;
   const tries = r.correct + r.fails;
   const accuracy = tries ? Math.round((r.correct / tries) * 100) : 0;
   const toReview = played.filter((p) => p.result === 'skip' || p.fails > 0 || p.result === 'typo');
@@ -424,6 +435,23 @@ function GameOver({
           </div>
         </div>
       </div>
+
+      {earned.length > 0 && (
+        <div className="card new-medals">
+          <h3>{earned.length === 1 ? '¡Medalla nueva!' : `¡${earned.length} medallas nuevas!`}</h3>
+          <div className="new-medal-list">
+            {earned.map((m) => (
+              <div key={m.id} className="new-medal">
+                <span className="medal-icon">{m.icon}</span>
+                <div>
+                  <strong>{m.title}</strong>
+                  <div className="muted small">{m.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="two-col">
         <div className="card">

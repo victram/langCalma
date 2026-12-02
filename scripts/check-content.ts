@@ -6,6 +6,8 @@ import { TAGS } from '../src/content/tags';
 import { checkWord, WORD_CATEGORIES, WORDS, wordKey } from '../src/content/words';
 import { checkAnswer, normalize } from '../src/lib/answer';
 import { checkWriting } from '../src/lib/writingRules';
+import { freshState } from '../src/lib/store';
+import { longestDayStreak, medals, newMedals, recordGame } from '../src/lib/wordgame';
 import type { Exercise, StepWithVariants } from '../src/types';
 
 let fails = 0;
@@ -245,6 +247,27 @@ ok(checkWord(wGetUp, 'es-en', 'to get up') === 'correct', 'verbo con «to»');
 const wRed = WORDS.find((w) => w.id === 'colores:red')!;
 ok(checkWord(wRed, 'en-es', 'roja') === 'correct', 'femenino aceptado');
 ok(checkWord(wRed, 'en-es', 'red') === 'wrong', 'repetir la palabra no vale');
+
+// ---------- Logros ----------
+{
+  const fresh = freshState();
+  const ms = medals(fresh);
+  ok(ms.length >= 62, `debe haber al menos 62 medallas (hay ${ms.length})`);
+  ok(new Set(ms.map((m) => m.id)).size === ms.length, 'ids de medallas repetidos');
+  for (const m of ms) ok(m.goal > 0 && m.title && m.desc, `medalla incompleta: ${m.id}`);
+  ok(ms.every((m) => m.value < m.goal), 'un estado nuevo no debe tener medallas');
+  const after = structuredClone(fresh);
+  recordGame(
+    after,
+    { at: new Date(2026, 0, 1, 23, 30).toISOString(), score: 120, correct: 12, fails: 0, skips: 0, bestStreak: 12, seconds: 54, mode: 'mix', cat: 'colores' },
+    { 'colores:red': { ok: 1, fail: 0, skip: 0 } },
+  );
+  const got = new Set(newMedals(fresh, after).map((m) => m.id));
+  for (const id of ['first', 'p50', 'p100', 's5', 's10', 'perfect1', 'catgame', 'night']) ok(got.has(id), `debería ganar «${id}»`);
+  for (const id of ['p300', 'noskip', 'morning', 'd60', 'cat1']) ok(!got.has(id), `no debería ganar «${id}»`);
+  ok(longestDayStreak(['2026-01-30', '2026-01-31', '2026-02-01', '2026-02-03']) === 3, 'racha de días cruzando de mes');
+  ok(longestDayStreak([]) === 0, 'racha vacía');
+}
 
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {

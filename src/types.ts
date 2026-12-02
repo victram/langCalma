@@ -251,7 +251,12 @@ export interface GameResult {
   skips: number;
   bestStreak: number;
   seconds: number;
+  /** Sentido de la partida y categoría elegida ('' = todas). */
+  mode?: GameMode;
+  cat?: string;
 }
+
+export type GameMode = 'es-en' | 'en-es' | 'mix';
 
 export interface GameStats {
   best: number;
@@ -259,6 +264,20 @@ export interface GameStats {
   plays: number;
   totalCorrect: number;
   history: GameResult[];
+  /** Acumulados para los logros (no se recortan como el historial). */
+  bestCorrect: number;
+  longest: number;
+  perfect: number;
+  noSkip: number;
+  totalFails: number;
+  totalSkips: number;
+  totalSeconds: number;
+  modes: Record<GameMode, number>;
+  catGames: number;
+  night: number;
+  morning: number;
+  /** Días (AAAA-MM-DD) en que has jugado. */
+  days: string[];
 }
 
 export interface AppState {

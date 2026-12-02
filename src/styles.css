@@ -444,3 +444,10 @@ h3 { font-size: 17px; font-weight: 650; }
 .word-en { font-weight: 650; padding-right: 34px; }
 .word-hits { position: absolute; top: 8px; right: 10px; font-size: 12px; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; }
 .word-tile.mastered .word-hits { color: var(--green); }
+
+.medal-group { display: flex; flex-direction: column; gap: 8px; }
+.medal-group-title { margin: 6px 0 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.new-medals { border-color: var(--green-line); background: var(--green-soft); gap: 10px; }
+.new-medal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.new-medal { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 10px; padding: 10px 12px; animation: pop 0.3s ease-out; }
+.new-medal .medal-icon { filter: none; opacity: 1; }

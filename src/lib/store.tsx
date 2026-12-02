@@ -27,7 +27,29 @@ export function freshState(): AppState {
     writings: [],
     sessions: [],
     words: {},
-    game: { best: 0, bestStreak: 0, plays: 0, totalCorrect: 0, history: [] },
+    game: freshGame(),
+  };
+}
+
+export function freshGame(): AppState['game'] {
+  return {
+    best: 0,
+    bestStreak: 0,
+    plays: 0,
+    totalCorrect: 0,
+    history: [],
+    bestCorrect: 0,
+    longest: 0,
+    perfect: 0,
+    noSkip: 0,
+    totalFails: 0,
+    totalSkips: 0,
+    totalSeconds: 0,
+    modes: { 'es-en': 0, 'en-es': 0, mix: 0 },
+    catGames: 0,
+    night: 0,
+    morning: 0,
+    days: [],
   };
 }
 
@@ -38,7 +60,13 @@ async function load(): Promise<AppState> {
     const raw = localStorage.getItem(LS_KEY);
     s = raw ? JSON.parse(raw) : null;
   }
-  return { ...freshState(), ...(s ?? {}), settings: { ...freshState().settings, ...(s?.settings ?? {}) } };
+  const f = freshState();
+  return {
+    ...f,
+    ...(s ?? {}),
+    settings: { ...f.settings, ...(s?.settings ?? {}) },
+    game: { ...f.game, ...(s?.game ?? {}), modes: { ...f.game.modes, ...(s?.game?.modes ?? {}) } },
+  };
 }
 
 function persist(s: AppState) {

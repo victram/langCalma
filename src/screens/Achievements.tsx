@@ -4,7 +4,7 @@ import { ICheck, ILock } from '../components/Icons';
 import { WORD_CATEGORIES, WORDS, wordKey } from '../content/words';
 import { speak } from '../lib/speech';
 import { useStore } from '../lib/store';
-import { MASTERED, medals, unlockedWeek } from '../lib/wordgame';
+import { MASTERED, MEDAL_GROUPS, medals, unlockedWeek } from '../lib/wordgame';
 
 type Filter = 'todas' | 'acertadas' | 'pendientes';
 
@@ -80,22 +80,35 @@ export function Achievements({ go }: { go: Go }) {
           {won} / {list.length}
         </strong>
       </div>
-      <div className="medal-grid">
-        {list.map((m) => {
-          const done = m.value >= m.goal;
-          return (
-            <div key={m.id} className={'card medal' + (done ? ' done' : '')}>
-              <span className="medal-icon">{m.icon}</span>
-              <strong>{m.title}</strong>
-              <span className="muted small">{m.desc}</span>
-              <div className={'bar' + (done ? ' green' : '')}>
-                <div style={{ width: `${Math.min(100, (m.value / m.goal) * 100)}%` }} />
-              </div>
-              <span className="small muted">{done ? 'Conseguida' : `${Math.min(m.value, m.goal)} / ${m.goal}`}</span>
+      {MEDAL_GROUPS.map((gname) => {
+        const ms = list.filter((m) => m.group === gname);
+        return (
+          <div key={gname} className="medal-group">
+            <div className="row between">
+              <h4 className="medal-group-title">{gname}</h4>
+              <span className="muted small">
+                {ms.filter((m) => m.value >= m.goal).length} / {ms.length}
+              </span>
             </div>
-          );
-        })}
-      </div>
+            <div className="medal-grid">
+              {ms.map((m) => {
+                const done = m.value >= m.goal;
+                return (
+                  <div key={m.id} className={'card medal' + (done ? ' done' : '')}>
+                    <span className="medal-icon">{m.icon}</span>
+                    <strong>{m.title}</strong>
+                    <span className="muted small">{m.desc}</span>
+                    <div className={'bar' + (done ? ' green' : '')}>
+                      <div style={{ width: `${Math.min(100, (m.value / m.goal) * 100)}%` }} />
+                    </div>
+                    <span className="small muted">{done ? 'Conseguida' : `${Math.min(m.value, m.goal)} / ${m.goal}`}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
 
       <div className="row between section-row">
         <h3 className="section-title">Mis palabras</h3>

@@ -76,6 +76,7 @@ export const TAGS: Record<string, string> = {
   'can-negativa': 'can / can’t',
   vocabulario: 'Vocabulario',
   escucha: 'Comprensión auditiva',
+  completar: 'Completar frases',
 };
 
 export const tagLabel = (t: string) => TAGS[t] ?? t;

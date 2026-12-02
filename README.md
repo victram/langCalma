@@ -14,6 +14,9 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 - **Pronunciación aproximada** en español, siempre marcada como orientativa (se puede ocultar).
 - **Nunca enseña la respuesta antes de que lo intentes**. Al corregir explica qué está mal, cómo se dice y por qué, con pistas específicas para los errores típicos de hispanohablantes («I have 30 years», «I’m developer»…).
 - **Lo que fallas vuelve**: al final de la sesión (con un ejemplo distinto si existe) y en **Mis errores**, hasta que lo aciertas 3 veces seguidas.
+- **Completar frases**: hojas de 5, 8 o 10 frases con un hueco que se escribe (por ejemplo «Hello, ___ name is Anna.»), sorteadas entre unas 320 frases (20 por semana) de las semanas que has empezado o de una semana concreta. Cada tanda evita las frases de la anterior; las falladas pasan a «Mis errores».
+- **Examen de cada semana**: 30 preguntas sorteadas entre los ejercicios de sus sesiones y sus frases para completar, distintas cada vez. No se corrige nada hasta el final, donde sale una nota del 1 al 10 (Suspenso, Aprobado, Bien, Notable, Sobresaliente) y el repaso de cada pregunta. Se hace desde el Temario y guarda tu mejor nota.
+- **Examen de nivel**: 40 preguntas de A1 a C2 (gramática, vocabulario, lectura y comprensión auditiva). Un nivel se supera con el 60 % de sus preguntas y tu nivel es el más alto que superas sin saltarte ninguno; al final ves el desglose por nivel, qué significa y las preguntas falladas con su explicación. Se puede repetir desde Inicio o Progreso.
 - **Dictado**: cada sesión tiene al menos uno, y desde Inicio puedes hacer un dictado de 8 frases mezcladas de las sesiones que ya has hecho. La corrección marca palabra a palabra lo que está bien, lo que tiene una errata, lo que falta y lo que sobra.
 - **Repaso diario de lo aprendido**: los ejercicios de cada sesión superada vuelven al día siguiente y, con cada acierto, a los 3, 7, 14, 30 y 60 días; un fallo los trae de vuelta al día siguiente y los pasa a «Mis errores». Cada día, hasta 12 ejercicios mezclando sesiones distintas, desde Inicio.
 - **Repaso espaciado**: cada error acertado se aparta 1 y luego 3 días; cada palabra del Contrarreloj sube de caja con cada acierto limpio (vuelve a los 1, 2, 4, 8, 16 y 32 días) y baja a la primera si la fallas. Inicio te dice cuántos errores y palabras te toca repasar hoy.
@@ -94,7 +97,7 @@ src/
   lib/               corrección de respuestas, corrector de escritura, voz, grabación, progreso, resúmenes
   components/        ejercicios, audio, ventana modal, barra de progreso, iconos, gráfico semanal
   screens/           Inicio, Temario, Lección, Sesión, Escribir, Mis errores, Progreso, Ajustes, Contrarreloj (game/) y Logros
-tests/               pruebas unitarias (corrección, dictado, repaso diario, Contrarreloj, logros, repaso espaciado, guardado, componentes)
+tests/               pruebas unitarias (corrección, completar frases, exámenes de semana, examen de nivel, dictado, repaso diario, Contrarreloj, logros, repaso espaciado, guardado, componentes)
 scripts/             check-content.ts (validación del contenido) y make-icon.cjs (icono)
 .github/workflows/   CI: verificación e instaladores
 docs/diseno/         diseños de referencia (Figma)

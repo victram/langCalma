@@ -3,6 +3,7 @@ import type { Go } from '../App';
 import { ICheck, ILock } from '../components/Icons';
 import { MONTHS, WEEKS } from '../content/curriculum';
 import { lessonStatus, weekProgress } from '../lib/progress';
+import { EXAM_SIZE, fmtGrade } from '../lib/exam';
 import { useStore } from '../lib/store';
 
 export function Temario({ go, focusWeek }: { go: Go; focusWeek?: number }) {
@@ -34,6 +35,9 @@ export function Temario({ go, focusWeek }: { go: Go; focusWeek?: number }) {
           </div>
           {WEEKS.filter((w) => w.month === m.number).map((w) => {
             const p = weekProgress(state, w);
+            const open = w.lessons.length > 0 && lessonStatus(state, w.lessons[0]) !== 'locked';
+            const exams = state.exams[w.number] ?? [];
+            const bestExam = exams.length ? Math.max(...exams.map((e) => e.grade)) : undefined;
             return (
               <div className="card week" id={`week-${w.number}`} key={w.number}>
                 <div className="week-head">
@@ -75,6 +79,20 @@ export function Temario({ go, focusWeek }: { go: Go; focusWeek?: number }) {
                         </button>
                       );
                     })}
+                  </div>
+                )}
+                {w.lessons.length > 0 && (
+                  <div className="week-exam">
+                    <div className="col tight grow">
+                      <strong>Examen de la semana {w.number}</strong>
+                      <span className="muted small">
+                        {EXAM_SIZE} preguntas sorteadas · nota del 1 al 10 al final
+                        {bestExam !== undefined ? ` · mejor nota: ${fmtGrade(bestExam)} (${exams.length} ${exams.length === 1 ? 'intento' : 'intentos'})` : !open ? ' · todavía no has llegado a esta semana, pero puedes probarlo' : p < 1 ? ' · mejor al terminar las 5 sesiones' : ''}
+                      </span>
+                    </div>
+                    <button className={'btn ' + (p >= 1 && bestExam === undefined ? 'primary' : '')} onClick={() => go({ name: 'player', mode: 'exam', week: w.number, n: Date.now() })}>
+                      {bestExam !== undefined ? 'Repetir examen' : 'Hacer el examen'}
+                    </button>
                   </div>
                 )}
               </div>

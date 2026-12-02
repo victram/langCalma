@@ -297,4 +297,25 @@ export interface AppState {
   game: GameStats;
   /** Repaso diario de lo aprendido: caja y próxima fecha de cada ejercicio repasado. */
   reviews: Record<string, { box: number; due: string }>;
+  /** Resultados del examen de nivel (el último es el vigente). */
+  placements: PlacementRecord[];
+  /** Notas de los exámenes de cada semana (número de semana → intentos). */
+  exams: Record<number, ExamRecord[]>;
+}
+
+export interface ExamRecord {
+  at: string;
+  /** Nota del 1 al 10. */
+  grade: number;
+  correct: number;
+  total: number;
+}
+
+export interface PlacementRecord {
+  at: string;
+  /** A1…C2, o null si todavía está por debajo de A1. */
+  level: string | null;
+  correct: number;
+  total: number;
+  byLevel: { level: string; correct: number; total: number }[];
 }

@@ -26,6 +26,8 @@ export function Home({ go }: { go: Go }) {
   const dueErr = dueMistakes(state).length;
   const dictations = dictationPool(state).length;
   const dueDaily = dueReviews(state).length;
+  const lastPlacement = state.placements.at(-1);
+  const level = lastPlacement ? lastPlacement.level : undefined;
   const dailyNow = Math.min(DAILY_SIZE, dueDaily);
   const dueW = dueWords(state).length;
   const week = currentWeekActivity(state);
@@ -45,6 +47,11 @@ export function Home({ go }: { go: Go }) {
           <h1 className="h1">{state.name}</h1>
         </div>
         <div className="row gap">
+          {level !== undefined && (
+            <button className="chip level-chip" onClick={() => go({ name: 'placement' })} title="Repetir el examen de nivel">
+              Nivel <strong>{level ?? 'Pre-A1'}</strong>
+            </button>
+          )}
           <div className="chip">📅 {daysThisWeek} / 5 días</div>
           <div className="goal-chip">
             <div className="row between">
@@ -86,6 +93,19 @@ export function Home({ go }: { go: Go }) {
             </section>
           )}
 
+          {!lastPlacement && (
+            <section className="card daily-card">
+              <span className="q-icon">🎯</span>
+              <div className="col tight grow">
+                <strong>¿Qué nivel de inglés tienes?</strong>
+                <span className="muted small">Examen de nivel de A1 a C2 · 40 preguntas · unos 15 minutos</span>
+              </div>
+              <button className="btn primary" onClick={() => go({ name: 'placement' })}>
+                Hacer el examen
+              </button>
+            </section>
+          )}
+
           {dailyNow > 0 && (
             <section className="card daily-card">
               <span className="q-icon">
@@ -122,12 +142,12 @@ export function Home({ go }: { go: Go }) {
                 {dueW ? `${dueW} palabras para repasar hoy` : state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}
               </span>
             </button>
-            <button className="card quick-card" onClick={() => go({ name: 'writing' })}>
+            <button className="card quick-card" onClick={() => go({ name: 'cloze' })}>
               <span className="q-icon">
                 <IPen />
               </span>
-              <strong>Escribir</strong>
-              <span className="muted small">Consignas con corrección al momento</span>
+              <strong>Completar frases</strong>
+              <span className="muted small">5, 8 o 10 frases distintas cada vez</span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'errors' })}>
               <span className="q-icon">

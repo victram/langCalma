@@ -30,6 +30,8 @@ export function freshState(): AppState {
     words: {},
     game: freshGame(),
     reviews: {},
+    placements: [],
+    exams: {},
   };
 }
 

@@ -12,6 +12,8 @@ import { isExercise, pickVariant, reviewExercise } from '../lib/progress';
 import { stopSpeaking } from '../lib/speech';
 import { dictationPractice } from '../lib/dictation';
 import { dailyReview, scheduleReview } from '../lib/review';
+import { examGrade, examQuestions, seeded } from '../lib/exam';
+import { ExamEnd, type ExamRow } from './ExamEnd';
 import { addActivity, dueMistakes, mistakeDue, pendingMistakes, recordMistake, recordReviewHit, useStore } from '../lib/store';
 import { sessionSummary, type SessionResult } from '../lib/summary';
 import { SECTION_LABEL, type Exercise, type Section, type Step } from '../types';
@@ -27,6 +29,13 @@ interface QItem {
   daily?: boolean;
 }
 
+interface ExamDone {
+  week: number;
+  grade: number;
+  rows: ExamRow[];
+  best?: number;
+}
+
 type PlayerRoute = Extract<Route, { name: 'player' }>;
 
 const MAX_SESSION_SECONDS = 45 * 60;
@@ -35,6 +44,8 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   const { state, update } = useStore();
   const lesson = route.mode === 'lesson' ? lessonById(route.lessonId) : undefined;
   const [startedAt] = useState(() => Date.now());
+  const isExam = route.mode === 'exam';
+  const [examDone, setExamDone] = useState<ExamDone | null>(null);
 
   // Cola inicial (se calcula una vez al abrir la sesión).
   const [queue, setQueue] = useState<QItem[]>(() => {
@@ -51,6 +62,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       steps.splice(firstNonReview < 0 ? 0 : firstNonReview, 0, ...carry);
       return steps;
     }
+    if (route.mode === 'exam') return examQuestions(route.week, seeded(Date.now())).map((step) => ({ step }));
     if (route.mode === 'daily') return dailyReview(state).map((step) => ({ step, daily: true }));
     if (route.mode === 'dictation') return dictationPractice(state, Date.now() % 233280).map((step) => ({ step }));
     const tag = route.mode === 'review' ? route.tag : undefined;
@@ -81,8 +93,23 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   };
 
   const handleOutcome = (o: Outcome) => {
-    setOutcome(o);
     const ex = step as Exercise;
+    // Examen: no se enseña si está bien o mal; se guarda y se pasa a la siguiente.
+    if (route.mode === 'exam') {
+      update((d) => {
+        addActivity(d, { exercises: 1, correct: o.correct ? 1 : 0 });
+        if (!o.correct)
+          recordMistake(d, { key: ex.id, tag: ex.tag, source: 'leccion', prompt: promptOf(ex), wrong: o.given, correct: o.expected, explain: 'explain' in ex ? ex.explain : '' });
+      });
+      const all = [...results, { item, outcome: o }];
+      setResults(all);
+      bindSubmit(null);
+      stopSpeaking();
+      if (pos + 1 < queue.length) setPos(pos + 1);
+      else finishExam(route.week, all);
+      return;
+    }
+    setOutcome(o);
     if (!o.scored) return;
     const firstTry = !item.retry;
     update((d) => {
@@ -116,6 +143,25 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     stopSpeaking();
     if (pos + 1 < queue.length) setPos(pos + 1);
     else finish(isEx && outcome ? [...results, { item, outcome }] : results);
+  };
+
+  const finishExam = (week: number, all: { item: QItem; outcome: Outcome }[]) => {
+    // oxlint-disable-next-line react/purity -- se llama desde un manejador (al terminar), no al pintar
+    const seconds = Math.min(MAX_SESSION_SECONDS, Math.round((Date.now() - startedAt) / 1000));
+    const correct = all.filter((r) => r.outcome.correct).length;
+    const grade = examGrade(correct, all.length);
+    const prev = state.exams[week] ?? [];
+    const best = prev.length ? Math.max(...prev.map((e) => e.grade)) : undefined;
+    update((d) => {
+      addActivity(d, { seconds });
+      (d.exams[week] ??= []).push({ at: new Date().toISOString(), grade, correct, total: all.length });
+    });
+    setExamDone({
+      week,
+      grade,
+      best,
+      rows: all.map((r) => ({ prompt: promptOf(r.item.step as Exercise), given: r.outcome.given, expected: r.outcome.expected, correct: r.outcome.correct })),
+    });
   };
 
   const finish = (all: { item: QItem; outcome: Outcome }[]) => {
@@ -169,6 +215,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
   const isDaily = route.mode === 'daily';
   const practice = isDictation ? 'dictation' : isDaily ? 'daily' : undefined;
 
+  if (examDone) return <ExamEnd {...examDone} go={go} />;
   if (finished) return <SessionEnd result={finished} isReview={!lesson} practice={practice} go={go} />;
 
   if (!queue.length) {
@@ -191,7 +238,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
     );
   }
 
-  const title = lesson ? `${lessonLabel(lesson)} · ${lesson.title}` : isDictation ? 'Dictado' : isDaily ? 'Repaso diario' : 'Repaso de errores';
+  const title = lesson ? `${lessonLabel(lesson)} · ${lesson.title}` : isExam ? `Examen · Semana ${route.week}` : isDictation ? 'Dictado' : isDaily ? 'Repaso diario' : 'Repaso de errores';
   const showFooterContinue = !isEx || (step.kind === 'speak' && outcome);
 
   return (
@@ -218,8 +265,18 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       <div className="player-body">
         <div className="player-inner" key={pos}>
           <div className="section-chip">
-            {item.review ? 'Repaso de tus errores' : item.retry ? 'Otra oportunidad' : isDictation ? 'Dictado' : isDaily ? 'Repaso de lo aprendido' : SECTION_LABEL[step.section]}
-            {isEx && <span className="muted"> · {tagLabel((step as Exercise).tag)}</span>}
+            {isExam
+              ? `Pregunta ${pos + 1} de ${queue.length} · no verás si aciertas hasta el final`
+              : item.review
+                ? 'Repaso de tus errores'
+                : item.retry
+                  ? 'Otra oportunidad'
+                  : isDictation
+                    ? 'Dictado'
+                    : isDaily
+                      ? 'Repaso de lo aprendido'
+                      : SECTION_LABEL[step.section]}
+            {isEx && !isExam && <span className="muted"> · {tagLabel((step as Exercise).tag)}</span>}
           </div>
           {step.kind === 'explain' && <ExplainView step={step} />}
           {step.kind === 'vocab' && <VocabView step={step} />}
@@ -270,20 +327,29 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
         <footer className="feedback neutral">
           <div className="fb-text" />
           <button className="btn primary big" disabled={!canSubmit} onClick={() => submitRef.current?.()}>
-            Comprobar
+            {isExam ? 'Siguiente' : 'Comprobar'}
           </button>
         </footer>
       ) : null}
 
       {confirmExit && (
-        <Modal label="¿Salir de la sesión?" small onClose={() => setConfirmExit(false)}>
-            <h2>¿Salir de la sesión?</h2>
-            <p className="muted">Los errores que hayas cometido ya están guardados en «Mis errores», pero la sesión no contará como completada.</p>
+        <Modal label={isExam ? '¿Salir del examen?' : '¿Salir de la sesión?'} small onClose={() => setConfirmExit(false)}>
+            <h2>{isExam ? '¿Salir del examen?' : '¿Salir de la sesión?'}</h2>
+            <p className="muted">
+              {isExam
+                ? 'No se guardará ninguna nota. La próxima vez las preguntas serán otras.'
+                : 'Los errores que hayas cometido ya están guardados en «Mis errores», pero la sesión no contará como completada.'}
+            </p>
             <div className="modal-actions">
               <button className="btn" onClick={() => setConfirmExit(false)}>
                 Seguir practicando
               </button>
-              <button className="btn danger" onClick={() => go(lesson ? { name: 'intro', lessonId: lesson.id } : practice ? { name: 'home' } : { name: 'errors' })}>
+              <button
+                className="btn danger"
+                onClick={() =>
+                  go(route.mode === 'exam' ? { name: 'temario', week: route.week } : lesson ? { name: 'intro', lessonId: lesson.id } : practice ? { name: 'home' } : { name: 'errors' })
+                }
+              >
                 Salir
               </button>
             </div>

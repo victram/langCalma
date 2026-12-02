@@ -12,6 +12,8 @@ import { SettingsModal } from './screens/Settings';
 import { Temario } from './screens/Temario';
 import { WordGame } from './screens/WordGame';
 import { Writing } from './screens/Writing';
+import { Placement } from './screens/Placement';
+import { Cloze } from './screens/Cloze';
 
 export type Route =
   | { name: 'home' }
@@ -21,11 +23,14 @@ export type Route =
   | { name: 'player'; mode: 'review'; tag?: string }
   | { name: 'player'; mode: 'dictation' }
   | { name: 'player'; mode: 'daily' }
+  | { name: 'player'; mode: 'exam'; week: number; n?: number }
+  | { name: 'cloze' }
   | { name: 'writing' }
   | { name: 'errors' }
   | { name: 'progress' }
   | { name: 'game' }
-  | { name: 'achievements' };
+  | { name: 'achievements' }
+  | { name: 'placement' };
 
 export type Go = (r: Route) => void;
 
@@ -39,6 +44,8 @@ const TITLES: Record<Route['name'], string> = {
   progress: 'Progreso',
   game: 'Contrarreloj',
   achievements: 'Logros',
+  placement: 'Examen de nivel',
+  cloze: 'Completar frases',
 };
 
 export default function App() {
@@ -62,10 +69,21 @@ export default function App() {
   };
 
   // El reproductor de sesión ocupa toda la ventana, como en el diseño.
+  // El examen de nivel también ocupa toda la ventana.
+  if (route.name === 'placement') return <Placement go={go} />;
+
   if (route.name === 'player') {
     return (
       <Player
-        key={route.mode === 'lesson' ? route.lessonId : route.mode === 'dictation' || route.mode === 'daily' ? route.mode : 'review-' + (route.tag ?? '')}
+        key={
+          route.mode === 'lesson'
+            ? route.lessonId
+            : route.mode === 'exam'
+              ? `exam-${route.week}-${route.n ?? 0}`
+              : route.mode === 'dictation' || route.mode === 'daily'
+                ? route.mode
+                : 'review-' + (route.tag ?? '')
+        }
         route={route}
         go={go}
       />
@@ -86,6 +104,7 @@ export default function App() {
         {route.name === 'progress' && <Progress go={go} />}
         {route.name === 'game' && <WordGame go={go} />}
         {route.name === 'achievements' && <Achievements go={go} />}
+        {route.name === 'cloze' && <Cloze go={go} />}
       </main>
       <BottomNav route={route} go={go} openSettings={() => setSettingsOpen(true)} />
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}

@@ -17,14 +17,14 @@
     "start": "vite build && electron .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run && tsx scripts/check-content.ts",
-    "dist": "vite build && electron-builder --win",
-    "dist:portable": "vite build && electron-builder --win portable",
+    "dist": "vite build && electron-builder --win --publish never",
+    "dist:portable": "vite build && electron-builder --win portable --publish never",
     "test:watch": "vitest",
     "check:content": "tsx scripts/check-content.ts",
     "lint": "oxlint --deny-warnings",
     "verify": "npm run typecheck && npm run lint && npm test",
-    "dist:mac": "vite build && electron-builder --mac",
-    "dist:linux": "vite build && electron-builder --linux"
+    "dist:mac": "vite build && electron-builder --mac --publish never",
+    "dist:linux": "vite build && electron-builder --linux --publish never"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

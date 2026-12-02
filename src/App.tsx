@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Sidebar } from './components/Sidebar';
+import { BottomNav } from './components/BottomNav';
 import { useStore } from './lib/store';
 import { Achievements } from './screens/Achievements';
 import { Home } from './screens/Home';
@@ -75,7 +75,6 @@ export default function App() {
       <a className="skip-link" href="#main">
         Saltar al contenido
       </a>
-      <Sidebar route={route} go={go} openSettings={() => setSettingsOpen(true)} />
       <main className="main" id="main" tabIndex={-1}>
         {route.name === 'home' && <Home go={go} />}
         {route.name === 'temario' && <Temario go={go} focusWeek={route.week} />}
@@ -86,6 +85,7 @@ export default function App() {
         {route.name === 'game' && <WordGame go={go} />}
         {route.name === 'achievements' && <Achievements go={go} />}
       </main>
+      <BottomNav route={route} go={go} openSettings={() => setSettingsOpen(true)} />
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </div>
   );

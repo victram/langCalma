@@ -103,26 +103,32 @@ h3 { font-size: 17px; font-weight: 650; }
 .badge-count.abs { position: absolute; top: 18px; right: 18px; }
 
 /* ---------- shell ---------- */
-.shell { display: grid; grid-template-columns: 248px 1fr; height: 100%; }
-.sidebar { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 22px 14px 16px; }
+.shell { position: relative; height: 100%; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; }
 .brand-badge { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .brand-name { font-weight: 700; font-size: 18px; }
 .brand.big .brand-badge { width: 38px; height: 38px; font-size: 15px; border-radius: 10px; }
 .brand.big .brand-name { font-size: 22px; }
-.nav { display: flex; flex-direction: column; gap: 4px; }
-.nav-item { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 10px 12px; border-radius: 10px; text-align: left; color: #2b2f45; font-size: 15px; }
-.nav-item:hover { background: #f5f6fb; }
-.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.side-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
-.side-card { background: var(--accent-soft); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
-.side-card-title { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
-.user { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px; border-radius: 10px; text-align: left; }
-.user:hover { background: #f5f6fb; }
-.user-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+/* ---------- Menú inferior ---------- */
+.bottom-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 4px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(14px) saturate(1.4); border-top: 1px solid rgba(18, 21, 40, 0.06); }
+.nav-item { flex: 0 1 112px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 8px 6px 6px; border-radius: 12px; color: #4a4f6a; font-size: 12.5px; font-weight: 550; }
+.nav-item.active { color: var(--accent); font-weight: 650; background: rgba(79, 70, 229, 0.12); }
+.nav-item:hover:not(.active) { background: rgba(79, 70, 229, 0.07); }
+.nav-icon { position: relative; display: grid; place-items: center; height: 24px; }
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-item .badge-count { position: absolute; top: -6px; left: 14px; margin: 0; min-width: 18px; height: 18px; font-size: 10.5px; padding: 0 5px; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-mid); color: var(--accent-600); display: grid; place-items: center; font-weight: 700; }
+.avatar.sm { width: 24px; height: 24px; font-size: 12px; }
 
-.main { overflow-y: auto; height: 100%; }
+.main {
+  overflow-y: auto;
+  height: 100%;
+  /* Deja sitio para el menú inferior, que flota encima del contenido. */
+  padding-bottom: 72px;
+  scroll-padding-bottom: 80px;
+  /* Degradado del color principal que se desvanece a transparente en la parte de arriba. */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent) 0, color-mix(in srgb, var(--accent) 6%, transparent) 180px, transparent 420px);
+}
 .page { max-width: 1180px; margin: 0 auto; padding: 30px 36px 48px; display: flex; flex-direction: column; gap: 20px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .h1 { font-size: 28px; font-weight: 750; letter-spacing: -0.01em; }
@@ -475,13 +481,6 @@ h3 { font-size: 17px; font-weight: 650; }
 
 /* ---------- Ventanas estrechas (hasta 860 px) ---------- */
 @media (max-width: 1080px) {
-  .shell { grid-template-columns: 76px 1fr; }
-  .sidebar { padding: 18px 10px 14px; align-items: center; }
-  .brand-name, .side-card, .user-text { display: none; }
-  .nav-item { justify-content: center; position: relative; }
-  /* El texto del menú sigue ahí para los lectores de pantalla. */
-  .nav-item > span:not(.badge-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nav-item .badge-count { position: absolute; top: 2px; right: 2px; }
   .home-grid, .write-grid, .intro-grid, .progress-grid, .two-col { grid-template-columns: 1fr; }
   .quick, .stats.four, .game-stats { grid-template-columns: repeat(2, 1fr); }
   .stats { grid-template-columns: repeat(2, 1fr); }

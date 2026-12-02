@@ -158,6 +158,35 @@ ok(
   'texto correcto del mes 2 sin errores',
 );
 
+// mes 3
+ok(W('I working now.').includes('I am working'), 'falta to be en continuo');
+ok(W('She talking on the phone.').includes('She is talking'), 'she + -ing sin is');
+ok(W('Are you working today?').length === 0, 'Are you working es correcto');
+ok(W("I'm knowing the answer.").includes('I know'), 'verbo de estado en -ing');
+ok(W("She's liking her job.").includes('She likes'), 'she is liking');
+ok(W('I am writeing an email.').includes('writing'), 'ortografía -ing');
+ok(W('I need a bread.').includes('some bread'), 'a + incontable');
+ok(W('I need informations.').includes('information'), 'incontable en plural');
+ok(W('There are much people.').includes('many people'), 'much people');
+ok(W("I don't have many time.").includes('much time'), 'many time');
+ok(W("There isn't some milk.").includes("isn't any"), 'some en negativa');
+ok(W('I like a coffee, please.').some((f) => f.startsWith("I'd like")), 'I like a coffee please');
+ok(W('I were tired yesterday.').includes('I was'), 'I were');
+ok(W('If I were you, I would go.').length === 0, 'if I were es correcto');
+ok(W('They was at home.').includes('They were'), 'they was');
+ok(W('Yesterday I am at home.').includes('Yesterday I was'), 'yesterday + presente');
+ok(W('I born in 1990.').includes('I was born'), 'I born');
+ok(W("I didn't was there.").includes("wasn't"), "didn't was");
+ok(W('I goed to the beach.').includes('went'), 'goed');
+ok(W('We buyed a car.').includes('bought'), 'buyed');
+ok(W("She didn't came.").includes("didn't come"), "didn't came");
+ok(W('I was in Paris ago two years.').includes('two years ago'), 'ago delante');
+ok(W('We went to Rome in last summer.').includes('last summer'), 'in last summer');
+ok(
+  W("Last weekend was great. I went to the market and bought some fish. There wasn't any bread. We were very tired, so we didn't go out. Are you working today? I'd like a coffee, please.").length === 0,
+  'texto correcto del mes 3 sin errores',
+);
+
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {
   console.error(`${fails} fallos`);

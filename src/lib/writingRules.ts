@@ -29,6 +29,21 @@ const keepCase = (orig: string, rep: string) =>
   /^I\b/.test(rep) ? rep : orig[0] === orig[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
 const subj = (s: string) => (s.toLowerCase() === 'i' ? 'I' : s);
 
+const ING_FIX: Record<string, string> = {
+  writeing: 'writing', makeing: 'making', comeing: 'coming', haveing: 'having', takeing: 'taking', useing: 'using',
+  driveing: 'driving', danceing: 'dancing', runing: 'running', siting: 'sitting', swiming: 'swimming', geting: 'getting',
+  stoping: 'stopping', puting: 'putting', shoping: 'shopping', planing: 'planning',
+};
+const STATE_BASE: Record<string, string> = {
+  liking: 'like', knowing: 'know', wanting: 'want', needing: 'need', understanding: 'understand', loving: 'love', hating: 'hate',
+};
+const IRREGULAR_PAST: Record<string, string> = {
+  goed: 'went', eated: 'ate', buyed: 'bought', seed: 'saw', comed: 'came', taked: 'took', maked: 'made', haved: 'had',
+  getted: 'got', writed: 'wrote', leaved: 'left', meeted: 'met', sended: 'sent', finded: 'found', losed: 'lost',
+  forgetted: 'forgot', drinked: 'drank', thinked: 'thought', speaked: 'spoke', drived: 'drove',
+};
+const NUM_WORDS = 'one|two|three|four|five|six|seven|eight|nine|ten|a|an|\\d+';
+
 const RULES: Rule[] = [
   {
     id: 'edad-have',
@@ -193,7 +208,7 @@ const RULES: Rule[] = [
   {
     id: 'did-past',
     tag: 'did-forma-base',
-    re: /\b(did|didn't) (\w+ )?(went|ate|saw|had|did|was|were|made|came|took|got|bought|worked|played|studied)\b/gi,
+    re: /\b(did|didn't) (\w+ )?(went|ate|saw|had|did|made|came|took|got|bought|left|met|sent|found|lost|forgot|wrote|worked|played|studied|visited|walked|stayed|called|arrived|asked|cooked|watched)\b/gi,
     fix: (m) => `${m[1]} ${m[2] ?? ''}${baseForm(m[3])}`,
     why: 'Después de «did / didn’t» el verbo va en forma base: didn’t go, did you see.',
   },
@@ -285,6 +300,130 @@ const RULES: Rule[] = [
     fix: (m) => `${subj(m[1])} ${m[3]} ${m[2]}`,
     why: 'Los adverbios de frecuencia van delante del verbo: I always go… (pero detrás de to be: I’m always tired).',
   },
+  // ---- mes 3 ----
+  {
+    id: 'no-be-ing',
+    tag: 'presente-continuo',
+    re: /(?<!\b(?:am|is|are|was|were|isn't|aren't|wasn't|weren't|not|see|saw|watch|hear|heard|thank)\s)\b(I|you|we|they|he|she) (working|doing|going|eating|reading|writing|watching|waiting|talking|calling|cooking|sitting|running|making|listening|studying|wearing|looking|testing|building|playing|sleeping|drinking|travelling|planning|trying|raining)\b/gi,
+    fix: (m) => `${subj(m[1])} ${beFor(m[1])} ${m[2]}`,
+    why: 'El presente continuo necesita el verbo to be: I am working, she is talking.',
+  },
+  {
+    id: 'state-ing',
+    tag: 'verbos-estado',
+    re: /\b(I am|I'm|you are|you're|we are|we're|they are|they're|he is|he's|she is|she's) (liking|knowing|wanting|needing|understanding|loving|hating)\b/gi,
+    fix: (m) => {
+      const s = m[1].split(/[ ']/)[0];
+      const base = STATE_BASE[m[2].toLowerCase()];
+      return /^(he|she)$/i.test(s) ? `${s} ${thirdPerson(base)}` : `${subj(s)} ${base}`;
+    },
+    why: 'Verbos de estado como like, know, want, need o understand casi nunca van en -ing: I know, she likes.',
+  },
+  {
+    id: 'ing-spelling',
+    tag: 'ortografia-ing',
+    re: new RegExp(`\\b(${Object.keys(ING_FIX).join('|')})\\b`, 'gi'),
+    fix: (m) => ING_FIX[m[1].toLowerCase()],
+    why: 'Ortografía de -ing: la e final se quita (write → writing) y en verbos cortos se dobla la consonante (run → running).',
+  },
+  {
+    id: 'uncount-a',
+    tag: 'contables',
+    re: /\b(a|an) (bread|milk|money|information|advice|rice|sugar|butter|water|furniture)\b/gi,
+    fix: (m) => `some ${m[2]}`,
+    why: 'Es incontable: no lleva a/an. Se dice «some bread» o se usa un envase: a bottle of water, a piece of bread.',
+  },
+  {
+    id: 'uncount-s',
+    tag: 'contables',
+    re: /\b(informations|advices|furnitures|homeworks|moneys)\b/gi,
+    fix: (m) => m[1].slice(0, -1),
+    why: 'Los incontables no tienen plural: information, advice, money…',
+  },
+  {
+    id: 'much-plural',
+    tag: 'much-many',
+    re: /\bmuch (people|apples|eggs|friends|bottles|things|questions|bugs|books|cars|emails|meetings)\b/gi,
+    fix: (m) => `many ${m[1]}`,
+    why: '«much» es para incontables; con plurales contables se usa «many» (o «a lot of»): many people.',
+  },
+  {
+    id: 'many-uncount',
+    tag: 'much-many',
+    re: /\bmany (money|water|milk|time|work|sugar|information|traffic|bread|rice)\b/gi,
+    fix: (m) => `much ${m[1]}`,
+    why: '«many» es para contables en plural; con incontables se usa «much» (o «a lot of»): much time.',
+  },
+  {
+    id: 'some-negative',
+    tag: 'some-any',
+    re: /\b(isn't|aren't|don't|doesn't|didn't|not) (have )?some\b/gi,
+    fix: (m) => `${m[1]} ${m[2] ?? ''}any`,
+    why: 'En negativas se usa «any»: there isn’t any milk, I don’t have any time.',
+  },
+  {
+    id: 'like-order',
+    tag: 'pedir-comida',
+    re: /\bI like (a|an|the|some) ([a-z]+),? please\b/gi,
+    fix: (m) => m[0].replace(/^I like/i, "I'd like"),
+    why: 'Para pedir algo se dice «I’d like…, please» (me gustaría). «I like» significa «me gusta» en general.',
+  },
+  {
+    id: 'i-were',
+    tag: 'was-were',
+    re: /(?<!\bif\s)\b(I|he|she|it) were\b/gi,
+    fix: (m) => `${subj(m[1])} was`,
+    why: 'En pasado: I / he / she / it → was.',
+  },
+  {
+    id: 'you-was',
+    tag: 'was-were',
+    re: /\b(you|we|they) was\b/gi,
+    fix: (m) => `${m[1]} were`,
+    why: 'En pasado: you / we / they → were.',
+  },
+  {
+    id: 'yesterday-present',
+    tag: 'was-were',
+    re: /\byesterday,? (I|you|we|they|he|she|it) (am|is|are)\b/gi,
+    fix: (m) => m[0].replace(/(am|is|are)$/i, (v) => (v.toLowerCase() === 'are' ? 'were' : 'was')),
+    why: 'Si hablas de ayer, el verbo to be va en pasado: Yesterday I was tired.',
+  },
+  {
+    id: 'born',
+    tag: 'was-were',
+    re: /\b(I|he|she|we|they|you) (am |is |are )?born\b/gi,
+    fix: (m) => `${subj(m[1])} ${/^(we|they|you)$/i.test(m[1]) ? 'were' : 'was'} born`,
+    why: '«nacer» en pasado se dice con to be: I was born in 1990.',
+  },
+  {
+    id: 'didnt-be',
+    tag: 'was-were',
+    re: /\b(didn't|did not) (was|were)\b/gi,
+    fix: (m) => `${m[2].toLowerCase() === 'was' ? 'wasn' : 'weren'}'t`,
+    why: 'Con was / were no se usa «didn’t»: I wasn’t, they weren’t.',
+  },
+  {
+    id: 'irregular-ed',
+    tag: 'pasado-irregular',
+    re: new RegExp(`\\b(${Object.keys(IRREGULAR_PAST).join('|')})\\b`, 'gi'),
+    fix: (m) => IRREGULAR_PAST[m[1].toLowerCase()],
+    why: 'Es un verbo irregular: go → went, buy → bought, eat → ate, see → saw…',
+  },
+  {
+    id: 'ago-position',
+    tag: 'expresiones-pasado',
+    re: new RegExp(`\\bago (${NUM_WORDS}) (minute|hour|day|week|month|year)(s?)\\b`, 'gi'),
+    fix: (m) => `${m[1]} ${m[2]}${m[3]} ago`,
+    why: '«ago» va detrás del tiempo: two days ago (hace dos días).',
+  },
+  {
+    id: 'in-last',
+    tag: 'expresiones-pasado',
+    re: /\b(in|on) last (night|week|month|year|weekend|summer|winter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi,
+    fix: (m) => `last ${m[2]}`,
+    why: 'Con «last» no se pone preposición: last week, last Saturday.',
+  },
   {
     id: 'more-er',
     tag: 'comparativos',
@@ -316,9 +455,12 @@ function baseForm(v: string) {
   const map: Record<string, string> = {
     went: 'go', ate: 'eat', saw: 'see', had: 'have', did: 'do', was: 'be', were: 'be', made: 'make',
     came: 'come', took: 'take', got: 'get', bought: 'buy', worked: 'work', played: 'play', studied: 'study',
+    left: 'leave', met: 'meet', sent: 'send', found: 'find', lost: 'lose', forgot: 'forget', wrote: 'write',
+    visited: 'visit', walked: 'walk', stayed: 'stay', called: 'call', arrived: 'arrive', asked: 'ask', cooked: 'cook', watched: 'watch',
   };
   return map[v.toLowerCase()] ?? v;
 }
+
 
 function comparative(a: string) {
   const map: Record<string, string> = {

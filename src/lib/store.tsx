@@ -26,6 +26,8 @@ export function freshState(): AppState {
     activity: {},
     writings: [],
     sessions: [],
+    words: {},
+    game: { best: 0, bestStreak: 0, plays: 0, totalCorrect: 0, history: [] },
   };
 }
 

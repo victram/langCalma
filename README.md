@@ -17,6 +17,14 @@ Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) 
 - **No avanzas con la base floja**: cada sesión se desbloquea al superar la anterior con un 70 %. Al repetirla salen ejemplos diferentes.
 - **Día 5 de cada semana**: repaso y prueba centrada en lo que sabes hacer.
 - **Escribir**: consignas por semana con corrector local de errores típicos, autoevaluación y texto modelo (que aparece después de intentarlo).
+- **Contrarreloj de vocabulario**: aparece una palabra en español y la escribes en inglés (o al revés, o mezclado). Empiezas con 30 s:
+  - cada acierto suma 2 s y puntos;
+  - cada fallo resta 1 s;
+  - saltar resta 5 s;
+  - con 5 aciertos seguidos sube el multiplicador (hasta ×4).
+
+  Cuando llegas a 0 se acaba la partida y ves tus puntos y las palabras que debes repasar. Hay más de 1400 palabras en 37 categorías (colores, días, animales, frutas, ropa, la casa, trabajo…). Las palabras que fallas salen más a menudo.
+- **Logros**: medallas, y todas tus palabras por categoría con las veces que las has acertado. Las categorías se desbloquean al llegar a su unidad del curso.
 - **Progreso y resúmenes**: minutos por día, aciertos, temas completados, errores frecuentes y puntos pendientes. Cada sesión genera un **resumen en Markdown** que puedes copiar o guardar para retomar donde lo dejaste.
 
 ## Estado del contenido

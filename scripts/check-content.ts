@@ -3,6 +3,7 @@
 // comporta como se espera con respuestas típicas de alumnos.
 import { ALL_LESSONS, WEEKS } from '../src/content/curriculum';
 import { TAGS } from '../src/content/tags';
+import { checkWord, WORD_CATEGORIES, WORDS, wordKey } from '../src/content/words';
 import { checkAnswer, normalize } from '../src/lib/answer';
 import { checkWriting } from '../src/lib/writingRules';
 import type { Exercise, StepWithVariants } from '../src/types';
@@ -218,6 +219,32 @@ ok(
   ).length === 0,
   'texto correcto del mes 4 sin errores',
 );
+
+// ---------- banco de palabras (Contrarreloj) ----------
+ok(WORDS.length >= 1000, `el banco debe tener al menos 1000 palabras (tiene ${WORDS.length})`);
+ok(new Set(WORDS.map((w) => w.id)).size === WORDS.length, 'ids de palabras repetidos');
+ok(new Set(WORD_CATEGORIES.map((c) => c.id)).size === WORD_CATEGORIES.length, 'categorías repetidas');
+for (let wk = 1; wk <= 16; wk++) ok(WORD_CATEGORIES.some((c) => c.week === wk), `la unidad ${wk} no desbloquea ninguna categoría`);
+for (const w of WORDS) {
+  ok(w.en.length && w.es.length && w.en.every(Boolean) && w.es.every(Boolean), `${w.id}: palabra mal escrita`);
+  ok(wordKey(w.en[0]) !== wordKey(w.es[0]), `${w.id}: inglés y español iguales («${w.en[0]}»), la pregunta sería trivial`);
+  for (const dir of ['es-en', 'en-es'] as const) {
+    const sol = dir === 'es-en' ? w.en : w.es;
+    for (const s of sol) ok(checkWord(w, dir, s) === 'correct', `${w.id}: «${s}» no se acepta (${dir})`);
+  }
+}
+const wHello = WORDS.find((w) => w.id === 'saludos:hello')!;
+ok(checkWord(wHello, 'es-en', 'Hi') === 'correct', 'sinónimo: hola → hi');
+const wTue = WORDS.find((w) => w.id === 'calendario:tuesday')!;
+ok(checkWord(wTue, 'en-es', 'Martes') === 'correct', 'mayúsculas y tildes');
+ok(checkWord(wTue, 'es-en', 'tuesday') === 'correct', 'días en minúscula');
+ok(checkWord(wTue, 'es-en', 'tuesdy') === 'typo', 'errata de una letra');
+ok(checkWord(wTue, 'es-en', 'thursday') === 'wrong', 'otro día es fallo');
+const wGetUp = WORDS.find((w) => w.id === 'rutina:get up')!;
+ok(checkWord(wGetUp, 'es-en', 'to get up') === 'correct', 'verbo con «to»');
+const wRed = WORDS.find((w) => w.id === 'colores:red')!;
+ok(checkWord(wRed, 'en-es', 'roja') === 'correct', 'femenino aceptado');
+ok(checkWord(wRed, 'en-es', 'red') === 'wrong', 'repetir la palabra no vale');
 
 console.log(`\n${checks} comprobaciones · ${ALL_LESSONS.length} sesiones · ${ids.size} ejercicios`);
 if (fails) {

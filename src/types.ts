@@ -235,6 +235,32 @@ export interface Settings {
   dailyMinutes: number;
 }
 
+export interface WordStat {
+  /** Veces acertada en el Contrarreloj. */
+  ok: number;
+  fail: number;
+  skip: number;
+  lastAt: string;
+}
+
+export interface GameResult {
+  at: string;
+  score: number;
+  correct: number;
+  fails: number;
+  skips: number;
+  bestStreak: number;
+  seconds: number;
+}
+
+export interface GameStats {
+  best: number;
+  bestStreak: number;
+  plays: number;
+  totalCorrect: number;
+  history: GameResult[];
+}
+
 export interface AppState {
   version: 1;
   name: string;
@@ -245,4 +271,6 @@ export interface AppState {
   activity: Record<string, DayActivity>;
   writings: WritingEntry[];
   sessions: SessionLog[];
+  words: Record<string, WordStat>;
+  game: GameStats;
 }

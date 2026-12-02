@@ -106,7 +106,7 @@ export function ExplainView({ step }: { step: ExplainStep }) {
             <div className="example" key={i}>
               <Speaker text={e.en} size="sm" />
               <div>
-                <div className="ex-en">{e.en}</div>
+                <div className="ex-en" lang="en">{e.en}</div>
                 <div className="ex-es">
                   {e.es}
                   {showPron && e.pron && <span className="pron"> · [{e.pron}]</span>}
@@ -137,14 +137,14 @@ export function VocabView({ step }: { step: VocabStep }) {
         {step.words.map((w) => (
           <div className="vocab" key={w.word}>
             <div className="vocab-head">
-              <span className="vocab-word">{w.word}</span>
+              <span className="vocab-word" lang="en">{w.word}</span>
               <span className="muted">{w.es}</span>
               {state.settings.showPron && w.pron && <span className="pron">[{w.pron}]</span>}
             </div>
             <div className="vocab-phrase">
               <Speaker text={w.phrase} size="sm" />
               <div>
-                <div className="ex-en">{w.phrase}</div>
+                <div className="ex-en" lang="en">{w.phrase}</div>
                 <div className="ex-es">{w.phraseEs}</div>
               </div>
             </div>
@@ -192,7 +192,7 @@ export function ChoiceView({ ex, outcome, onDone }: ExProps<ChoiceExercise>) {
         <div className="listen-row">
           <Speaker text={ex.audio} size="lg" autoPlay />
           {ex.hideText && !outcome && <span className="muted">Pulsa para escuchar otra vez (la tortuga, más despacio)</span>}
-          {ex.hideText && outcome && <span className="ex-en big">«{ex.audio}»</span>}
+          {ex.hideText && outcome && <span className="ex-en big" lang="en">«{ex.audio}»</span>}
         </div>
       )}
       <h1 className="ex-prompt">
@@ -423,7 +423,7 @@ export function SpeakView({ ex, onDone, outcome }: ExProps<SpeakExercise>) {
         <div className="listen-row">
           <Speaker text={text} size="lg" autoPlay={!ex.free} />
           <div>
-            <div className={'ex-en big' + (ex.free ? ' model' : '')}>{text}</div>
+            <div className={'ex-en big' + (ex.free ? ' model' : '')} lang="en">{text}</div>
             <div className="ex-es">{es}</div>
             {state.settings.showPron && ex.pron && <div className="pron">[{ex.pron}] · aproximado</div>}
           </div>

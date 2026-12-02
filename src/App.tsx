@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { useStore } from './lib/store';
 import { Achievements } from './screens/Achievements';
@@ -27,16 +27,36 @@ export type Route =
 
 export type Go = (r: Route) => void;
 
+const TITLES: Record<Route['name'], string> = {
+  home: 'Inicio',
+  temario: 'Temario',
+  intro: 'Sesión',
+  player: 'Sesión',
+  writing: 'Escribir',
+  errors: 'Mis errores',
+  progress: 'Progreso',
+  game: 'Contrarreloj',
+  achievements: 'Logros',
+};
+
 export default function App() {
   const { state } = useStore();
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // Título de la ventana según la pantalla (lo anuncian los lectores de pantalla).
+  useEffect(() => {
+    document.title = `${TITLES[route.name]} · Calma`;
+  }, [route.name]);
+
   if (!state.name) return <Onboarding />;
 
   const go: Go = (r) => {
     setRoute(r);
-    document.querySelector('.main')?.scrollTo(0, 0);
+    const main = document.querySelector<HTMLElement>('.main');
+    main?.scrollTo(0, 0);
+    // Si se navega desde el menú, el foco pasa al contenido nuevo.
+    if (document.activeElement?.closest('.nav')) requestAnimationFrame(() => main?.focus({ preventScroll: true }));
   };
 
   // El reproductor de sesión ocupa toda la ventana, como en el diseño.
@@ -52,8 +72,11 @@ export default function App() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Saltar al contenido
+      </a>
       <Sidebar route={route} go={go} openSettings={() => setSettingsOpen(true)} />
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         {route.name === 'home' && <Home go={go} />}
         {route.name === 'temario' && <Temario go={go} focusWeek={route.week} />}
         {route.name === 'intro' && <LessonIntro lessonId={route.lessonId} go={go} />}

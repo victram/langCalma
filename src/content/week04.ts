@@ -1072,7 +1072,7 @@ export const writing04: WritingPrompt[] = [
     week: 4,
     title: 'Actividad del mes: tu perfil',
     task: 'Escribe tu presentación completa (6–8 frases): saludo, nombre, edad, origen, trabajo, algo que tienes (con color o adjetivo) y una persona importante para ti.',
-    model: "Hello! My name is Víctor. I'm 30 and I'm from Spain. I'm a developer. I have a small house and a black car. My best friend is Ana. She's a teacher and she has two children. Nice to meet you!",
+    model: "Hello! My name is Daniel. I'm 30 and I'm from Spain. I'm a developer. I have a small house and a black car. My best friend is Ana. She's a teacher and she has two children. Nice to meet you!",
     checklist: ['Saludo y despedida', 'Nombre, edad, origen y profesión (con a/an)', 'Un objeto con adjetivo delante', 'Otra persona con he/she, his/her y has'],
   },
 ];

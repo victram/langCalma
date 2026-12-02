@@ -241,6 +241,9 @@ export interface WordStat {
   fail: number;
   skip: number;
   lastAt: string;
+  /** Repaso espaciado (cajas de Leitner): caja actual y cuándo toca repasarla. */
+  box?: number;
+  due?: string;
 }
 
 export interface GameResult {

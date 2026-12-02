@@ -212,8 +212,24 @@ export function recordReviewHit(d: AppState, key: string) {
   if (m.streak >= STREAK_TO_RESOLVE) m.resolvedAt = m.lastAt;
 }
 
-export function pendingMistakes(s: AppState): MistakeRecord[] {
+/**
+ * Repaso espaciado de errores: tras fallar toca enseguida; después de cada
+ * acierto en un repaso se espera 1 y luego 3 días antes de volver a preguntarlo.
+ */
+export const MISTAKE_DAYS = [0, 1, 3];
+
+export function mistakeDue(m: MistakeRecord, now = new Date()): boolean {
+  const days = MISTAKE_DAYS[Math.min(m.streak, MISTAKE_DAYS.length - 1)];
+  return new Date(m.lastAt).getTime() + days * 86_400_000 <= now.getTime();
+}
+
+/** Errores sin superar: primero los que tocan hoy y, dentro, los más repetidos. */
+export function pendingMistakes(s: AppState, now = new Date()): MistakeRecord[] {
   return Object.values(s.mistakes)
     .filter((m) => !m.resolvedAt)
-    .sort((a, b) => b.count - a.count || b.lastAt.localeCompare(a.lastAt));
+    .sort((a, b) => Number(mistakeDue(b, now)) - Number(mistakeDue(a, now)) || b.count - a.count || b.lastAt.localeCompare(a.lastAt));
+}
+
+export function dueMistakes(s: AppState, now = new Date()): MistakeRecord[] {
+  return pendingMistakes(s, now).filter((m) => mistakeDue(m, now));
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { IBook, IChart, ICopy, IFlame, ISave } from '../components/Icons';
 import { WeekChart } from '../components/WeekChart';
@@ -108,9 +109,7 @@ export function Progress({ go }: { go: Go }) {
                       {p >= 1 ? 'Dominado' : !w.lessons.length ? 'En preparación' : locked ? 'Bloqueado' : `${Math.round(p * 100)} %`}
                     </span>
                   </div>
-                  <div className={'bar' + (p >= 1 ? ' green' : '')}>
-                    <div style={{ width: `${p * 100}%` }} />
-                  </div>
+                  <Bar value={p} tone={p >= 1 ? 'green' : undefined} label={`Progreso de la semana ${w.number}`} />
                 </div>
               );
             })}
@@ -165,7 +164,7 @@ export function Progress({ go }: { go: Go }) {
                     </div>
                   </div>
                   <span className={'pill ' + (s.score >= PASS_SCORE ? 'green' : 'amber')}>{Math.round(s.score * 100)} %</span>
-                  <button className="icon-btn ghost" title="Copiar resumen de esta sesión" onClick={() => navigator.clipboard.writeText(s.summary).then(() => setMsg('Resumen de sesión copiado.'))}>
+                  <button className="icon-btn ghost" title="Copiar resumen de esta sesión" aria-label="Copiar resumen de esta sesión" onClick={() => navigator.clipboard.writeText(s.summary).then(() => setMsg('Resumen de sesión copiado.'))}>
                     <ICopy size={15} />
                   </button>
                 </div>

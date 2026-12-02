@@ -61,6 +61,28 @@ export interface WordDelta {
   skip: number;
 }
 
+/**
+ * Repaso espaciado: días hasta volver a preguntar una palabra según su caja.
+ * Cada acierto limpio la sube de caja (más tiempo); un fallo o saltarla la devuelve a la 0.
+ */
+export const REVIEW_DAYS = [1, 2, 4, 8, 16, 32];
+const DAY = 86_400_000;
+
+export function scheduleWord(s: { box?: number; due?: string }, clean: boolean, now: Date) {
+  const box = clean ? Math.min((s.box ?? -1) + 1, REVIEW_DAYS.length - 1) : 0;
+  s.box = box;
+  s.due = clean ? new Date(now.getTime() + REVIEW_DAYS[box] * DAY).toISOString() : now.toISOString();
+}
+
+/** Palabras desbloqueadas que ya has visto y a las que les toca repaso. */
+export function dueWords(state: AppState, now = new Date()): Word[] {
+  const t = now.toISOString();
+  return unlockedWords(state).filter((w) => {
+    const s = state.words[w.id];
+    return !!s?.due && s.due <= t;
+  });
+}
+
 /** Guarda una partida terminada y lo que pasó con cada palabra. */
 export function recordGame(d: AppState, result: GameResult, deltas: Record<string, WordDelta>) {
   const now = result.at;
@@ -70,6 +92,7 @@ export function recordGame(d: AppState, result: GameResult, deltas: Record<strin
     s.fail += x.fail;
     s.skip += x.skip;
     s.lastAt = now;
+    scheduleWord(s, x.ok > 0 && x.fail === 0 && x.skip === 0, new Date(now));
   }
   const g = d.game;
   g.plays += 1;

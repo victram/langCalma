@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { ICheck, ILock } from '../components/Icons';
 import { WORD_CATEGORIES, WORDS, wordKey } from '../content/words';
@@ -98,9 +99,7 @@ export function Achievements({ go }: { go: Go }) {
                     <span className="medal-icon">{m.icon}</span>
                     <strong>{m.title}</strong>
                     <span className="muted small">{m.desc}</span>
-                    <div className={'bar' + (done ? ' green' : '')}>
-                      <div style={{ width: `${Math.min(100, (m.value / m.goal) * 100)}%` }} />
-                    </div>
+                    <Bar value={m.value / m.goal} tone={done ? 'green' : undefined} label={`Progreso de ${m.title}`} />
                     <span className="small muted">{done ? 'Conseguida' : `${Math.min(m.value, m.goal)} / ${m.goal}`}</span>
                   </div>
                 );
@@ -151,9 +150,7 @@ export function Achievements({ go }: { go: Go }) {
                 <strong>{c.name}</strong>
                 <span className="muted small">Unidad {c.week}</span>
                 <span className="spacer" />
-                <span className="bar mini">
-                  <span style={{ width: `${(got / words.length) * 100}%` }} />
-                </span>
+                <Bar mini value={got / words.length} label={`Palabras acertadas de ${c.name}`} />
                 <strong className="small">
                   {got}/{words.length}
                 </strong>
@@ -166,7 +163,7 @@ export function Achievements({ go }: { go: Go }) {
                     const n = hits(w.id);
                     return (
                       <button key={w.id} className={'word-tile' + (n >= MASTERED ? ' mastered' : n > 0 ? ' known' : '')} onClick={() => speak(w.en[0])} title="Oír en inglés">
-                        <span className="word-en">{w.en[0]}</span>
+                        <span className="word-en" lang="en">{w.en[0]}</span>
                         <span className="muted small">{w.es[0]}</span>
                         <span className="word-hits">
                           {n >= MASTERED && <ICheck size={12} />}×{n}

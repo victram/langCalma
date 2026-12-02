@@ -10,7 +10,7 @@ import { lessonById, lessonLabel, PASS_SCORE } from '../content/curriculum';
 import { tagLabel } from '../content/tags';
 import { isExercise, pickVariant, reviewExercise } from '../lib/progress';
 import { stopSpeaking } from '../lib/speech';
-import { addActivity, pendingMistakes, recordMistake, recordReviewHit, useStore } from '../lib/store';
+import { addActivity, dueMistakes, mistakeDue, pendingMistakes, recordMistake, recordReviewHit, useStore } from '../lib/store';
 import { sessionSummary, type SessionResult } from '../lib/summary';
 import { SECTION_LABEL, type Exercise, type Section, type Step } from '../types';
 import { SessionEnd } from './SessionEnd';
@@ -38,7 +38,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       const attempt = state.lessons[lesson.id]?.attempts ?? 0;
       const own = new Set(lesson.steps.filter(isExercise).map((s) => s.id));
       // Hasta 2 errores pendientes de otras sesiones se mezclan en el repaso inicial.
-      const carry = pendingMistakes(state)
+      const carry = dueMistakes(state)
         .filter((m) => m.source === 'leccion' && !own.has(m.key))
         .slice(0, 2)
         .map((m, i) => ({ step: { ...reviewExercise(m, attempt + i), section: 'repaso' as Section }, review: true }));
@@ -48,7 +48,10 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       return steps;
     }
     const tag = route.mode === 'review' ? route.tag : undefined;
-    const list = pendingMistakes(state).filter((m) => !tag || m.tag === tag);
+    const all = pendingMistakes(state).filter((m) => !tag || m.tag === tag);
+    // Primero los que tocan hoy; si no toca ninguno (repaso a petición), todos.
+    const due = all.filter((m) => mistakeDue(m));
+    const list = due.length ? due : all;
     return list.slice(0, 10).map((m, i) => ({ step: { ...reviewExercise(m, i + 1), section: 'repaso' as Section }, review: true }));
   });
 
@@ -214,7 +217,7 @@ export function Player({ route, go }: { route: PlayerRoute; go: Go }) {
       </div>
 
       {outcome && outcome.scored ? (
-        <footer className={'feedback ' + (outcome.correct ? 'ok' : 'ko')}>
+        <footer className={'feedback ' + (outcome.correct ? 'ok' : 'ko')} role="status" aria-live="polite">
           <span className="fb-icon">{outcome.correct ? <ICheck /> : <IX />}</span>
           <div className="fb-text">
             <strong>{outcome.correct ? (outcome.typo ? '¡Casi perfecto!' : '¡Correcto!') : 'No exactamente'}</strong>

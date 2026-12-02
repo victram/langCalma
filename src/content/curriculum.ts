@@ -1,6 +1,6 @@
 // Temario de 16 semanas (4 meses · 5 sesiones de 30 min por semana).
 // Las semanas sin lecciones aparecen en la ruta como «en preparación».
-import type { Lesson, Month, Week, WritingPrompt } from '../types';
+import type { Lesson, MatchExercise, Month, Week, WritingPrompt } from '../types';
 import { week01, writing01 } from './week01';
 import { week02, writing02 } from './week02';
 import { week03, writing03 } from './week03';
@@ -49,7 +49,33 @@ const META: WeekMeta[] = [
 const LESSONS: Record<number, Lesson[]> = { 1: week01, 2: week02, 3: week03, 4: week04, 5: week05, 6: week06, 7: week07, 8: week08, 9: week09, 10: week10, 11: week11, 12: week12, 13: week13, 14: week14, 15: week15, 16: week16 };
 const WRITING: Record<number, WritingPrompt[]> = { 1: writing01, 2: writing02, 3: writing03, 4: writing04, 5: writing05, 6: writing06, 7: writing07, 8: writing08, 9: writing09, 10: writing10, 11: writing11, 12: writing12, 13: writing13, 14: writing14, 15: writing15, 16: writing16 };
 
-export const WEEKS: Week[] = META.map((m) => ({ ...m, lessons: LESSONS[m.number] ?? [], writing: WRITING[m.number] ?? [] }));
+/**
+ * Cada sesión con vocabulario nuevo y sin ejercicio de emparejar recibe uno con
+ * esas palabras, para recuperarlas de memoria justo antes de aplicarlas.
+ */
+export function withVocabMatch(lesson: Lesson): Lesson {
+  if (lesson.steps.some((s) => s.kind === 'match')) return lesson;
+  const words = lesson.steps.flatMap((s) => (s.kind === 'vocab' ? s.words : []));
+  const pairs = words.map((w): [string, string] => [w.word, w.es.split(/[,;]/)[0].trim()]);
+  const unique = (i: 0 | 1) => new Set(pairs.map((p) => p[i].toLowerCase())).size === pairs.length;
+  if (pairs.length < 3 || !unique(0) || !unique(1)) return lesson;
+  const match: MatchExercise = {
+    kind: 'match',
+    id: `${lesson.id}-vocab-match`,
+    section: 'aplicacion',
+    tag: 'vocabulario',
+    instruction: 'Une cada palabra nueva con su traducción',
+    pairs: pairs.slice(0, 6),
+    speakLeft: true,
+    explain: 'Recordar una palabra sin mirarla es lo que la fija en la memoria.',
+  };
+  const at = lesson.steps.findIndex((s) => s.section === 'aplicacion');
+  const steps = [...lesson.steps];
+  steps.splice(at < 0 ? steps.length : at, 0, match);
+  return { ...lesson, steps };
+}
+
+export const WEEKS: Week[] = META.map((m) => ({ ...m, lessons: (LESSONS[m.number] ?? []).map(withVocabMatch), writing: WRITING[m.number] ?? [] }));
 
 export const ALL_LESSONS: Lesson[] = WEEKS.flatMap((w) => w.lessons);
 

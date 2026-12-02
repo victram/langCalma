@@ -1,4 +1,5 @@
 import type { Go, Route } from '../App';
+import { Bar } from './Bar';
 import { useStore, pendingMistakes, today } from '../lib/store';
 import { currentWeekActivity } from '../lib/progress';
 import { IBook, IChart, IGear, IHome, IPen, IRedo, ICalendar, ITimer, ITrophy } from './Icons';
@@ -28,12 +29,21 @@ export function Sidebar({ route, go, openSettings }: { route: Route; go: Go; ope
         <span className="brand-badge">En</span>
         <span className="brand-name">Calma</span>
       </div>
-      <nav className="nav">
+      <nav className="nav" aria-label="Secciones">
         {NAV.map(({ name, label, icon: Icon }) => (
-          <button key={name} className={'nav-item' + (active === name ? ' active' : '')} onClick={() => go({ name } as Route)}>
+          <button
+            key={name}
+            className={'nav-item' + (active === name ? ' active' : '')}
+            aria-current={active === name ? 'page' : undefined}
+            onClick={() => go({ name } as Route)}
+          >
             <Icon />
             <span>{label}</span>
-            {name === 'errors' && pending > 0 && <span className="badge-count">{pending}</span>}
+            {name === 'errors' && pending > 0 && (
+              <span className="badge-count" aria-label={`${pending} pendientes`}>
+                {pending}
+              </span>
+            )}
           </button>
         ))}
       </nav>
@@ -45,11 +55,9 @@ export function Sidebar({ route, go, openSettings }: { route: Route; go: Go; ope
           <div className="muted small">
             Hoy · {Math.min(todayMin, 999)} / {goal} min
           </div>
-          <div className="bar">
-            <div style={{ width: `${Math.min(100, (todayMin / goal) * 100)}%` }} />
-          </div>
+          <Bar value={todayMin / goal} label="Minutos de hoy respecto a tu objetivo" />
         </div>
-        <button className="user" onClick={openSettings} title="Ajustes">
+        <button className="user" onClick={openSettings} title="Ajustes" aria-label={`Ajustes y voz (${state.name})`}>
           <span className="avatar">{state.name.trim()[0]?.toUpperCase()}</span>
           <span className="user-text">
             <strong>{state.name}</strong>

@@ -22,7 +22,9 @@
     "test:watch": "vitest",
     "check:content": "tsx scripts/check-content.ts",
     "lint": "oxlint --deny-warnings",
-    "verify": "npm run typecheck && npm run lint && npm test"
+    "verify": "npm run typecheck && npm run lint && npm test",
+    "dist:mac": "vite build && electron-builder --mac",
+    "dist:linux": "vite build && electron-builder --linux"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
@@ -72,6 +74,26 @@
     },
     "portable": {
       "artifactName": "Calma-${version}-portable.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "build/icon.png",
+      "maintainer": "victram",
+      "synopsis": "Inglés desde cero, 100 % local"
+    },
+    "dmg": {
+      "artifactName": "Calma-${version}.${ext}"
     }
   },
   "overrides": {

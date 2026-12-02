@@ -62,8 +62,8 @@ const d1: Lesson = {
         'Cuando conoces a alguien se dice **Nice to meet you** («encantado/a de conocerte»). Si te lo dicen a ti, respondes **Nice to meet you too** («igualmente»).',
       ],
       examples: [
-        { en: 'My name is Víctor.', es: 'Me llamo Víctor.', pron: 'mái néim is víctor' },
-        { en: "I'm Víctor.", es: 'Soy Víctor.', pron: 'áim víctor' },
+        { en: 'My name is Daniel.', es: 'Me llamo Daniel.', pron: 'mái néim is dániel' },
+        { en: "I'm Daniel.", es: 'Soy Daniel.', pron: 'áim dániel' },
         { en: 'Nice to meet you.', es: 'Encantado de conocerte.', pron: 'náis tu mít iu' },
         { en: 'Nice to meet you too.', es: 'Igualmente.', pron: 'náis tu mít iu tú' },
       ],
@@ -920,7 +920,7 @@ const d5: Lesson = {
         'Hoy no hay nada nuevo: un repaso rápido y una pequeña prueba. Tranquilo, se trata de ver qué tal lo llevas.',
       ],
       examples: [
-        { en: "Hello! I'm Víctor. Nice to meet you.", es: '¡Hola! Soy Víctor. Encantado.' },
+        { en: "Hello! I'm Daniel. Nice to meet you.", es: '¡Hola! Soy Daniel. Encantado.' },
         { en: 'How do you spell it?', es: '¿Cómo se escribe?' },
         { en: "What's your phone number?", es: '¿Cuál es tu teléfono?' },
       ],
@@ -1062,7 +1062,7 @@ export const writing01: WritingPrompt[] = [
     week: 1,
     title: 'Preséntate',
     task: 'Escribe 3 frases: saluda, di cómo te llamas y despídete con educación.',
-    model: "Hello! My name is Víctor. Nice to meet you. Goodbye, see you later!",
+    model: "Hello! My name is Daniel. Nice to meet you. Goodbye, see you later!",
     checklist: ['Empiezas con un saludo (Hello / Hi / Good morning)', 'Dices tu nombre (My name is… / I’m…)', 'Usas «Nice to meet you»', 'Te despides (Goodbye / Bye / See you later)'],
   },
   {

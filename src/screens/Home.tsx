@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Bar } from '../components/Bar';
 import type { Go } from '../App';
 import { Speaker } from '../components/Audio';
 import { IArrow, IBook, IPen, IRedo, ITimer } from '../components/Icons';
@@ -6,7 +7,8 @@ import { WeekChart } from '../components/WeekChart';
 import { ALL_LESSONS, lessonLabel, MONTHS, PASS_SCORE, WEEKS } from '../content/curriculum';
 import { checkAnswer } from '../lib/answer';
 import { currentWeekActivity, lessonStatus, weekProgress } from '../lib/progress';
-import { pendingMistakes, today, useStore } from '../lib/store';
+import { dueMistakes, pendingMistakes, today, useStore } from '../lib/store';
+import { dueWords } from '../lib/wordgame';
 import { nextLesson } from '../lib/summary';
 import type { WriteExercise } from '../types';
 
@@ -19,6 +21,8 @@ export function Home({ go }: { go: Go }) {
   const { state } = useStore();
   const next = nextLesson(state);
   const pending = pendingMistakes(state).length;
+  const dueErr = dueMistakes(state).length;
+  const dueW = dueWords(state).length;
   const week = currentWeekActivity(state);
   const daysThisWeek = week.filter((d) => d.sessions > 0).length;
   const todayMin = Math.round((state.activity[today()]?.seconds ?? 0) / 60);
@@ -44,9 +48,7 @@ export function Home({ go }: { go: Go }) {
                 {todayMin} / {goal} min
               </strong>
             </div>
-            <div className="bar">
-              <div style={{ width: `${Math.min(100, (todayMin / goal) * 100)}%` }} />
-            </div>
+            <Bar value={todayMin / goal} label="Minutos de hoy respecto a tu objetivo" />
           </div>
         </div>
       </div>
@@ -93,7 +95,9 @@ export function Home({ go }: { go: Go }) {
                 <ITimer />
               </span>
               <strong>Contrarreloj</strong>
-              <span className="muted small">{state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}</span>
+              <span className="muted small">
+                {dueW ? `${dueW} palabras para repasar hoy` : state.game.best ? `Récord: ${state.game.best} puntos` : 'Traduce palabras contra el reloj'}
+              </span>
             </button>
             <button className="card quick-card" onClick={() => go({ name: 'writing' })}>
               <span className="q-icon">
@@ -108,7 +112,9 @@ export function Home({ go }: { go: Go }) {
               </span>
               {pending > 0 && <span className="badge-count abs">{pending}</span>}
               <strong>Mis errores</strong>
-              <span className="muted small">{pending ? `${pending} errores pendientes de repaso` : 'Sin errores pendientes'}</span>
+              <span className="muted small">
+                {dueErr ? `${dueErr} para repasar hoy` : pending ? `${pending} pendientes · hoy no toca ninguno` : 'Sin errores pendientes'}
+              </span>
             </button>
           </div>
 
@@ -124,9 +130,7 @@ export function Home({ go }: { go: Go }) {
                 <button key={w.number} className={'route-step' + (isCurrent ? ' current' : '') + (locked ? ' locked' : '')} onClick={() => go({ name: 'temario', week: w.number })}>
                   <span className="muted small">Semana {w.number}</span>
                   <strong>{w.title}</strong>
-                  <div className={'bar' + (p >= 1 ? ' green' : '')}>
-                    <div style={{ width: `${p * 100}%` }} />
-                  </div>
+                  <Bar value={p} tone={p >= 1 ? 'green' : undefined} label={`Progreso de la semana ${w.number}`} />
                   <span className={'small ' + (p >= 1 ? 'green-text' : locked ? 'muted' : 'accent')}>
                     {p >= 1 ? 'Completada' : !w.lessons.length ? 'En preparación' : locked ? 'Bloqueada' : `${Math.round(p * 5)}/5 sesiones${isCurrent ? ' · ahora' : ''}`}
                   </span>
@@ -190,7 +194,7 @@ function PhraseOfDay() {
           onKeyDown={(e) => e.key === 'Enter' && check()}
           placeholder="Escribe tu respuesta…"
         />
-        <button className="icon-btn soft" onClick={check} title="Comprobar">
+        <button className="icon-btn soft" onClick={check} title="Comprobar" aria-label="Comprobar la traducción">
           <IArrow />
         </button>
       </div>

@@ -20,11 +20,11 @@ export function Speaker({ text, size = 'md', slow = true, autoPlay = false }: { 
   }, [text, autoPlay]);
   return (
     <span className="speaker">
-      <button type="button" className={`icon-btn ${size}${playing ? ' playing' : ''}`} onClick={() => play(false)} title="Escuchar">
+      <button type="button" className={`icon-btn ${size}${playing ? ' playing' : ''}`} onClick={() => play(false)} title="Escuchar" aria-label="Escuchar">
         <IPlay size={size === 'lg' ? 24 : size === 'sm' ? 15 : 18} />
       </button>
       {slow && (
-        <button type="button" className={`icon-btn ${size} ghost`} onClick={() => play(true)} title="Escuchar despacio">
+        <button type="button" className={`icon-btn ${size} ghost`} onClick={() => play(true)} title="Escuchar despacio" aria-label="Escuchar despacio">
           <ITurtle size={size === 'lg' ? 22 : size === 'sm' ? 14 : 17} />
         </button>
       )}

@@ -4,6 +4,27 @@ Aplicación de escritorio para aprender inglés desde cero, con explicaciones en
 
 Sigue un temario de **16 semanas** (4 meses · 5 sesiones de 30 min por semana) pensado para construir una base sólida y llegar a mantener conversaciones sencillas.
 
+## Capturas
+
+<p align="center"><img src="docs/capturas/inicio.png" alt="Pantalla de inicio con la sesión del día, la práctica rápida y el progreso de la semana" width="820"></p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/capturas/ejercicio.png" alt="Respuesta incorrecta con la frase correcta debajo"><br><sub><b>Ejercicio con corrección</b></sub></td>
+    <td align="center" width="50%"><img src="docs/capturas/escribir.png" alt="Texto en inglés con un error señalado y explicado"><br><sub><b>Escribir</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/capturas/contrarreloj.png" alt="Partida de vocabulario en marcha"><br><sub><b>Contrarreloj</b></sub></td>
+    <td align="center" width="50%"><img src="docs/capturas/errores.png" alt="Lista de errores pendientes de repaso"><br><sub><b>Mis errores</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/capturas/temario.png" alt="Semanas del curso y sesiones superadas"><br><sub><b>Temario</b></sub></td>
+    <td align="center" width="50%"><img src="docs/capturas/progreso.png" alt="Minutos de la semana, aciertos y temas"><br><sub><b>Progreso</b></sub></td>
+  </tr>
+</table>
+
+Capturas de la app con un progreso de ejemplo.
+
 ## Qué hace
 
 - **Sesiones de 30 min** con la estructura: repaso (5') → explicación (10') → escucha y habla (10') → aplicación (5').
